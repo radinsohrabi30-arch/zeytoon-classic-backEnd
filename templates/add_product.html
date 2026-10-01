@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-container" style="display: flex; flex-direction: column; gap: 30px;">
+
+    <!-- بخش اول: فرم ثبت محصول (تمام‌عرض و مرتب) -->
+    <div class="card" style="width: 100%;">
+        <h2>🍲 افزودن محصول جدید به منو</h2>
+        <form method="POST" enctype="multipart/form-data">
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label>نام غذا / محصول:</label>
+                    <input type="text" name="name" placeholder="مثال: کباب کوبیده مخصوص" required>
+                </div>
+                <div class="form-group">
+                    <label>دسته‌بندی:</label>
+                    <select name="category" required>
+                        <option value="چلو کوبیده">چلو کوبیده</option>
+                        <option value="چلو جوجه ها">چلو جوجه ها</option>
+                        <option value="چلو برگ ها">چلو برگ ها</option>
+                        <option value="چلو سلطنتی ها">چلو سلطنتی ها</option>
+                        <option value="غذای ایرانی">غذای ایرانی</option>
+                        <option value="چلو خالی">چلو خالی</option>
+                        <option value="پیش غذا">پیش غذا</option>
+                        <option value="نوشیدنی">نوشیدنی</option>
+
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label>قیمت (تومان):</label>
+                    <input type="number" name="price" placeholder="250000" required>
+                </div>
+                <div class="form-group">
+                    <label>عکس محصول:</label>
+                    <input type="file" name="image" accept="image/*">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>توضیحات و ترکیبات:</label>
+                <textarea name="description" rows="2" placeholder="توضیحات کوتاه درباره غذا..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: 10px; font-weight: bold; font-size: 1rem;">
+                ثبت محصول در منو
+            </button>
+        </form>
+    </div>
+
+    <!-- بخش دوم: جدول مدرن و عریض محصولات موجود در پایین -->
+    <div class="table-container" style="width: 100%;">
+        <h2 style="margin-bottom: 15px;">📋 لیست محصولات موجود</h2>
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>شناسه</th>
+                    <th>تصویر</th>
+                    <th>نام محصول</th>
+                    <th>دسته‌بندی</th>
+                    <th>قیمت</th>
+                    <th>موجودی</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td>#{{ p.id }}</td>
+                    <td>
+                        {% if p.image %}
+                        <img src="{{ url_for('static', filename='uploads/' + p.image) }}" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover;">
+                        {% else %}
+                        <span class="img-placeholder" style="padding: 6px 10px; background: #eee; border-radius: 6px;">📦</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-weight: bold; color: #333;">{{ p.name }}</td>
+                    <td><span class="badge-cat">{{ p.category }}</span></td>
+                    <td style="font-weight: bold; color: #2c3e50;">{{ p.price }} تومان</td>
+                    <td><span class="badge-stock">✓ موجود</span></td>
+                    <td class="actions-cell">
+                         <!-- اصلاح: استفاده از p.id به جای product.id -->
+                        <a href="{{ url_for('edit_product', id=p.id) }}">
+                        <!-- اصلاح مسیر آیکون: فرض بر اینکه در static/images/pencil.png است -->
+                              <a href="{{ url_for('edit_product', id=p.id) }}">✏️</a>
+
+                        </a>
+
+                        <form action="{{ url_for('delete_product', product_id=p.id) }}" method="POST" onsubmit="return confirm('آیا از حذف این محصول مطمئن هستید؟');" style="display:inline;">
+                            <button type="submit" class="btn-icon btn-delete" title="حذف">🗑️</button>
+                        </form>
+                    </td>
+
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align: center; color: #888; padding: 20px;">هنوز هیچ محصولی ثبت نشده است.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

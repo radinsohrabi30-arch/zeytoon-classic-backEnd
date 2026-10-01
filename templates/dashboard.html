@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="header-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>داشبورد مدیریتی</h2>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <a href="/orders" class="btn" style="background: #0f766e; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; font-size: 14px;">📦 مشاهده سفارش‌ها</a>
+            <span>کاربر فعال: <b>{{ current_user.username }}</b></span>
+        </div>
+    </div>
+
+    <!-- گرید آمار کلی -->
+    <div class="stat-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+
+        <!-- کارت سفارش‌های در انتظار -->
+        <div class="stat-card" style="border-right: 4px solid #f59e0b; background: #fff; padding: 16px; border-radius: 10px;">
+            <div class="stat-icon" style="font-size: 24px;">⏳</div>
+            <div class="stat-info">
+                <h3>سفارش‌های جدید</h3>
+                <p class="stat-number" style="font-size: 22px; font-weight: bold; color: #d97706;">{{ pending_orders }} مورد</p>
+            </div>
+        </div>
+
+        <!-- کارت کل سفارش‌ها -->
+        <div class="stat-card" style="border-right: 4px solid #0f766e; background: #fff; padding: 16px; border-radius: 10px;">
+            <div class="stat-icon" style="font-size: 24px;">📦</div>
+            <div class="stat-info">
+                <h3>کل سفارش‌ها</h3>
+                <p class="stat-number" style="font-size: 22px; font-weight: bold;">{{ total_orders }} سفارش</p>
+            </div>
+        </div>
+
+        <!-- کارت محصولات -->
+        <div class="stat-card" style="background: #fff; padding: 16px; border-radius: 10px;">
+            <div class="stat-icon" style="font-size: 24px;">🍲</div>
+            <div class="stat-info">
+                <h3>تعداد محصولات</h3>
+                <p class="stat-number" style="font-size: 22px; font-weight: bold;">{{ total_products }}</p>
+            </div>
+        </div>
+
+        <!-- کارت تصاویر گالری -->
+        <div class="stat-card" style="background: #fff; padding: 16px; border-radius: 10px;">
+            <div class="stat-icon" style="font-size: 24px;">🖼</div>
+            <div class="stat-info">
+                <h3>تصاویر گالری</h3>
+                <p class="stat-number" style="font-size: 22px; font-weight: bold;">{{ total_images }}</p>
+            </div>
+        </div>
+
+        <!-- کارت مدیران -->
+        <div class="stat-card stat-admins" style="background: #fff; padding: 16px; border-radius: 10px;">
+            <div class="stat-icon" style="font-size: 24px;">👑</div>
+            <div class="stat-info">
+                <h3>کل مدیران</h3>
+                <p class="stat-number" style="font-size: 22px; font-weight: bold;">{{ total_admins }} نفر</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- جدول آخرین سفارش‌ها -->
+    <div class="card" style="background: #fff; padding: 20px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.04);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <h3 style="margin: 0;">🛵 آخرین سفارش‌های دریافتی</h3>
+            <a href="/orders" style="font-size: 13px; color: #0f766e; text-decoration: none; font-weight: bold;">مشاهده همه سفارش‌ها ←</a>
+        </div>
+        <table style="width: 100%; border-collapse: collapse; text-align: right;">
+            <thead>
+                <tr style="border-bottom: 2px solid #e2e8f0; color: #475569;">
+                    <th style="padding: 10px;">کد سفارش</th>
+                    <th style="padding: 10px;">نام مشتری</th>
+                    <th style="padding: 10px;">شماره تماس</th>
+                    <th style="padding: 10px;">مبلغ کل</th>
+                    <th style="padding: 10px;">وضعیت</th>
+                    <th style="padding: 10px;">زمان ثبت</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ord in recent_orders %}
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                    <td style="padding: 10px;"><b>#{{ ord.id }}</b></td>
+                    <td style="padding: 10px;">{{ ord.customer_name }}</td>
+                    <td style="padding: 10px; font-family: monospace;">{{ ord.customer_phone }}</td>
+                    <td style="padding: 10px;">{{ '{:,}'.format(ord.total_price|int) }} تومان</td>
+                    <td style="padding: 10px;">
+                        <span style="display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold;
+                            {% if ord.status == 'pending' %}background: #fef3c7; color: #92400e;
+                            {% elif ord.status == 'confirmed' %}background: #e0e7ff; color: #3730a3;
+                            {% elif ord.status == 'delivered' %}background: #dcfce7; color: #166534;
+                            {% elif ord.status == 'canceled' %}background: #fee2e2; color: #991b1b;
+                            {% else %}background: #f1f5f9; color: #475569;{% endif %}">
+                            {{ ord.status }}
+                        </span>
+                    </td>
+                    <td style="padding: 10px; color: #64748b; font-size: 13px;">{{ ord.created_at.strftime('%H:%M - %Y/%m/%d') if ord.created_at else '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" style="text-align: center; padding: 18px; color: #94a3b8;">هنوز سفارشی ثبت نشده است.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- لاگ فعالیت‌ها -->
+    <div class="card" style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.04);">
+        <h3 style="margin-top: 0; margin-bottom: 14px;">📝 آخرین فعالیت‌های سیستم (Activity Log)</h3>
+        <table style="width: 100%; border-collapse: collapse; text-align: right;">
+            <thead>
+                <tr style="border-bottom: 2px solid #e2e8f0; color: #475569;">
+                    <th style="padding: 10px;">کاربر</th>
+                    <th style="padding: 10px;">شرح عملیات / فعالیت</th>
+                    <th style="padding: 10px;">زمان ثبت</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                    <td style="padding: 10px;">{{ log.user.username if log.user else ('کاربر #' ~ log.user_id) }}</td>
+                    <td style="padding: 10px;">{{ log.action }}</td>
+                    <td style="padding: 10px; color: #64748b; font-size: 13px;">{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') if log.timestamp else '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" style="text-align: center; padding: 18px; color: #94a3b8;">هیچ فعالیتی ثبت نشده است.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

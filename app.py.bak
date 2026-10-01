@@ -1,0 +1,418 @@
+from flask import render_template, request, redirect, url_for, flash
+from datetime import datetime
+from flask import Flask, render_template, redirect, url_for, request, flash
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
+from werkzeug.security import generate_password_hash
+from werkzeug.security import generate_password_hash
+from flask import flash, redirect, url_for
+import os
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from flask_cors import CORS
+from flask import send_from_directory, jsonify
+from flask import jsonify
+
+
+
+
+
+app = Flask(__name__)
+app.config['SECRET_KEY'] = 'zeytoon-super-secret-key-12345'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///zeytoon.db'
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+app.config['UPLOAD_FOLDER'] = os.path.join('static', 'uploads')
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # حداکثر ۱۶ مگابایت
+
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+db = SQLAlchemy(app)
+login_manager = LoginManager(app)
+login_manager.login_view = 'login'
+login_manager.login_message = 'لطفاً ابتدا وارد حساب کاربری خود شوید.'
+login_manager.login_message_category = 'warning'
+
+
+@app.route('/api/gallery', methods=['GET'])
+def get_gallery_api():
+    try:
+        # دریافت تصاویر از دیتابیس (بر اساس مدل دیتابیس شما)
+        images = GalleryImage.query.order_by(GalleryImage.id.desc()).all()
+
+        gallery_data = []
+        for img in images:
+            gallery_data.append({
+                "id": img.id,
+                "title": img.title,
+                "imageUrl": f"/static/uploads/{img.filename}",
+                "tag": getattr(img, 'tag', 'فضای رستوران')
+            })
+        return jsonify({"success": True, "images": gallery_data}), 200
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e), "images": []}), 500
+
+
+@app.route('/api/menu', methods=['GET'])
+def get_menu_api():
+    products = Product.query.all()
+
+    # استخراج دسته‌بندی‌های منحصربه‌فرد از دیتابیس
+    categories_set = set(p.category for p in products if p.category)
+    categories = [{"id": "all", "label": "همه"}] + [
+        {"id": cat, "label": cat} for cat in categories_set
+    ]
+
+    items = []
+    for p in products:
+        # ساخت لینک کامل یا نسبی تصویر
+        img_url = f"http://127.0.0.1:5000/uploads/{p.image}" if p.image else "🍲"
+
+        items.append({
+            "id": p.id,
+            "title": p.name,
+            "category": p.category,
+            "price": int(p.price) if p.price else 0,
+            "description": p.description or "",
+            "image": img_url,
+            "score": "۴.۹",  # مقدار پیش‌فرض یا از دیتابیس
+            "prepTime": "۲۰-۳۰ دقیقه"
+        })
+
+    return jsonify({
+        "categories": categories,
+        "items": items
+    })
+
+
+# فعال‌سازی CORS برای ارتباط با فرانت‌اند Next.js
+CORS(app, resources={r"/api/*": {"origins": "*"}})
+
+# سرو کردن عکس‌های آپلود شده
+@app.route('/uploads/<path:filename>')
+def serve_uploads(filename):
+    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+
+# تابعی که زمان دقیق فعلی تهران را برمی‌گرداند
+def tehran_now():
+    return datetime.now(ZoneInfo("Asia/Tehran"))
+
+# --- Models ---
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+        confirm_password = request.form.get('confirm_password')
+
+        # ۱. بررسی پر بودن فیلدها
+        if not username or not password:
+            flash('لطفاً همه فیلدها را پر کنید.', 'danger')
+            return redirect(url_for('register'))
+
+        # ۲. بررسی تکراری نبودن نام کاربری
+        existing_user = User.query.filter_by(username=username).first()
+        if existing_user:
+            flash('این نام کاربری قبلاً انتخاب شده است.', 'danger')
+            return redirect(url_for('register'))
+
+        # ۳. بررسی تطابق رمز عبور با تکرار آن
+        if password != confirm_password:
+            flash('رمز عبور و تکرار آن یکسان نیستند.', 'danger')
+            return redirect(url_for('register'))
+
+        # ۴. هش کردن رمز عبور
+        hashed_pw = generate_password_hash(password)
+
+        # ۵. ساخت کاربر با نام فیلد صحیح (password_hash)
+        new_user = User(
+            username=username,
+            password_hash=hashed_pw
+        )
+
+        db.session.add(new_user)
+        db.session.commit()
+
+        flash('حساب کاربری با موفقیت ساخته شد. اکنون می‌توانید وارد شوید.', 'success')
+        return redirect(url_for('login'))
+
+    return render_template('register.html')
+
+
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+    role = db.Column(db.String(50), default='Admin')
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
+
+class ActivityLog(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    action = db.Column(db.String(255), nullable=False)
+    # به روزرسانی به تایم تهران:
+    timestamp = db.Column(db.DateTime, default=tehran_now, nullable=False)
+
+
+class Product(db.Model):
+    __tablename__ = 'product'
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    category = db.Column(db.String(50), nullable=False)
+    price = db.Column(db.Float, nullable=False)
+    image = db.Column(db.String(200), nullable=True)
+    description = db.Column(db.Text, nullable=True)
+    # به روزرسانی به تایم تهران:
+    created_at = db.Column(db.DateTime, default=tehran_now)
+
+
+
+class GalleryImage(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    filename = db.Column(db.String(200), nullable=False)
+    # به روزرسانی به تایم تهران:
+    uploaded_at = db.Column(db.DateTime, default=tehran_now)
+
+
+
+def log_activity(action_text):
+    if current_user.is_authenticated:
+        log = ActivityLog(
+            user_id=current_user.id,
+            action=action_text
+        )
+        db.session.add(log)
+
+
+
+    all_products = Product.query.all()
+    return render_template('add_product.html', products=all_products)
+
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
+
+
+# --- Routes ---
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if current_user.is_authenticated:
+        return redirect(url_for('dashboard'))
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+        user = User.query.filter_by(username=username).first()
+        if user and user.check_password(password):
+            login_user(user)
+            log_activity("ورود به سیستم")
+            flash('خوش آمدید!', 'success')
+            return redirect(url_for('dashboard'))
+        flash('نام کاربری یا رمز عبور اشتباه است.', 'danger')
+    return render_template('login.html')
+
+
+@app.route('/logout')
+@login_required
+def logout():
+    log_activity("خروج از سیستم")
+    logout_user()
+    flash('با موفقیت خارج شدید.', 'info')
+    return redirect(url_for('login'))
+
+
+@app.route('/')
+@login_required
+def dashboard():
+
+    total_products = Product.query.count()
+    total_admins = User.query.count()
+    total_images = GalleryImage.query.count()
+    logs = ActivityLog.query.order_by(ActivityLog.timestamp.desc()).limit(10).all()
+    recent_products = Product.query.order_by(Product.created_at.desc()).limit(5).all()
+    return render_template('dashboard.html',total_admins=total_admins,
+                           total_products=total_products,
+                           total_images=total_images,
+                           logs=logs,
+                           recent_products=recent_products)
+
+
+@app.route('/add-product', methods=['GET', 'POST'])
+@login_required
+def add_product():
+    if request.method == 'POST':
+        name = request.form.get('name')
+        price = request.form.get('price')
+        category = request.form.get('category')
+        description = request.form.get('description')
+
+        file = request.files.get('image')
+        filename = None
+        if file and file.filename != '':
+            filename = secure_filename(file.filename)
+            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
+
+        new_product = Product(name=name, price=price, category=category, description=description, image=filename)
+        db.session.add(new_product)
+        db.session.commit()  # ذخیره محصول
+
+        # ثبت لاگ
+        log_activity(f"محصول جدید اضافه شد: {name}")
+        db.session.commit()  # ذخیره لاگ
+
+        flash('محصول با موفقیت اضافه شد.', 'success')
+        return redirect(url_for('add_product'))
+
+    all_products = Product.query.all()
+    return render_template('add_product.html', products=all_products)
+
+    # متغیر دقیقاً قبل از render_template و بیرون از if قرار می‌گیرد:
+    all_products = Product.query.all()
+    return render_template('add_product.html', products=all_products)
+
+
+@app.route('/delete-product/<int:product_id>', methods=['POST'])
+@login_required
+def delete_product(product_id):
+    product = Product.query.get_or_404(product_id)
+    product_name = product.name  # نام را قبل از حذف ذخیره می‌کنیم
+
+    db.session.delete(product)
+    db.session.commit()  # حذف محصول
+
+    # ثبت لاگ
+    log_activity(f"محصول حذف شد: {product_name}")
+    db.session.commit()  # ذخیره لاگ
+
+    flash('محصول با موفقیت حذف شد.', 'success')
+    return redirect(url_for('add_product'))
+
+
+@app.route('/edit-product/<int:id>', methods=['GET', 'POST'])  # خط تیره گذاشته شد
+def edit_product(id):
+    product = Product.query.get_or_404(id)
+    if request.method == 'POST':
+        product.name = request.form.get('name')
+        product.category = request.form.get('category')
+        product.price = request.form.get('price')
+
+        db.session.commit()
+        return redirect('/')
+    return render_template('edit_product.html', product=product)
+
+
+@app.route('/delete-image/<int:id>', methods=['POST'])
+@login_required
+def delete_image(id):
+    img = GalleryImage.query.get_or_404(id)
+
+    # حذف فایل فیزیکی از پوشه uploads
+    file_path = os.path.join(app.config['UPLOAD_FOLDER'], img.filename)
+    if os.path.exists(file_path):
+        os.remove(file_path)
+
+    # ثبت لاگ فعالیت
+    log_activity(f"حذف تصویر از گالری: {img.title}")
+
+    # حذف از دیتابیس
+    db.session.delete(img)
+    db.session.commit()
+
+    flash('تصویر با موفقیت حذف شد.', 'success')
+    return redirect(url_for('upload_image'))
+
+
+
+@app.route('/image/upload', methods=['GET', 'POST'])
+@login_required
+def upload_image():
+    if request.method == 'POST':
+        title = request.form.get('title')
+        file = request.files.get('image')
+        if file and file.filename != '':
+            filename = secure_filename(file.filename)
+            unique_filename = f"gallery_{datetime.now().strftime('%Y%m%d%H%M%S')}_{filename}"
+            file.save(os.path.join(app.config['UPLOAD_FOLDER'], unique_filename))
+
+            img = GalleryImage(title=title, filename=unique_filename)
+            db.session.add(img)
+            db.session.commit()
+            log_activity(f"آپلود عکس جدید در گالری: {title}")
+            flash('تصویر با موفقیت در گالری بارگذاری شد.', 'success')
+            return redirect(url_for('upload_image'))
+        flash('لطفاً یک تصویر انتخاب کنید.', 'warning')
+
+    images = GalleryImage.query.order_by(GalleryImage.uploaded_at.desc()).all()
+    return render_template('upload_image.html', images=images)
+
+
+@app.route('/change-password', methods=['GET', 'POST'])
+@login_required
+def change_password():
+    if request.method == 'POST':
+        old_password = request.form.get('old_password')
+        new_password = request.form.get('new_password')
+        confirm_password = request.form.get('confirm_password')
+
+        if not current_user.check_password(old_password):
+            flash('رمز عبور فعلی نادرست است.', 'danger')
+        elif new_password != confirm_password:
+            flash('رمز جدید با تکرار آن یکسان نیست.', 'warning')
+        elif len(new_password) < 6:
+            flash('رمز عبور باید حداقل ۶ کاراکتر باشد.', 'warning')
+        else:
+            current_user.set_password(new_password)
+            db.session.commit()
+            log_activity("تغییر رمز عبور کاربر")
+            flash('رمز عبور با موفقیت به‌روزرسانی شد.', 'success')
+            return redirect(url_for('dashboard'))
+
+    return render_template('change_password.html')
+
+
+@app.route('/gallery/delete/<int:image_id>', methods=['POST'])
+@login_required
+def delete_gallery_image(image_id):
+    image = GalleryImage.query.get_or_404(image_id)
+
+    # حذف فایل فیزیکی از پوشه static/uploads (در صورت وجود)
+    file_path = os.path.join(app.config['UPLOAD_FOLDER'], image.filename)
+    if os.path.exists(file_path):
+        os.remove(file_path)
+
+    # حذف رکورد از دیتابیس
+    db.session.delete(image)
+    db.session.commit()
+
+    # ثبت در لاگ فعالیت‌ها (اختیاری)
+    log = ActivityLog(user_id=current_user.id, action=f"حذف تصویر با عنوان: {image.title}")
+    db.session.add(log)
+    db.session.commit()
+
+    flash('تصویر با موفقیت حذف شد.', 'success')
+    return redirect(url_for('gallery'))
+
+
+# ساخت اولیه دیتابیس و کاربر ادمین پیش‌فرض
+with app.app_context():
+    db.create_all()
+    if not User.query.filter_by(username='admin').first():
+        default_admin = User(username='admin')
+        default_admin.set_password('admin123')
+        db.session.add(default_admin)
+        db.session.commit()
+        print("Default admin created: admin / admin123")
+
+if __name__ == '__main__':
+    app.run(debug=True)

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-container">
+
+    <!-- فرم آپلود تصویر -->
+    <div class="card form-card">
+        <h2>مدیریت و افزودن عکس</h2>
+        <form method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>عنوان / برچسب تصویر:</label>
+                <input type="text" name="title" placeholder="مثال: دکوراسیون سالن اصلی" required>
+            </div>
+
+            <div class="form-group">
+                <label>انتخاب فایل عکس:</label>
+                <input type="file" name="image" accept="image/*" required>
+            </div>
+
+            <button type="submit" class="btn-gold">آپلود عکس</button>
+        </form>
+    </div>
+
+    <!-- بخش نمایش گالری تصاویر به همراه دکمه حذف -->
+    <div class="card gallery-card">
+        <h2>گالری تصاویر رستوران</h2>
+
+        <div class="gallery-grid">
+            {% for img in images %}
+            <div class="gallery-item">
+                <div class="image-box">
+                    <img src="{{ url_for('static', filename='uploads/' + img.filename) }}" alt="{{ img.title }}">
+                </div>
+                <div class="gallery-item-info">
+                    <span class="img-title">{{ img.title }}</span>
+
+                    <!-- فرم و دکمه حذف -->
+                    <form action="{{ url_for('delete_image', image_id=img.id) }}" method="POST" onsubmit="return confirm('آیا از حذف این تصویر مطمئن هستید؟');">
+                        <button type="submit" class="btn-delete">
+                            <span>حذف</span> 🗑️
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <p class="empty-msg">هنوز هیچ تصویری آپلود نشده است.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="edit-wrapper">
+    <div class="edit-card-3d">
+        <div class="card-header-3d">
+            <span class="header-icon">✏️</span>
+            <h2>ویرایش اطلاعات محصول</h2>
+        </div>
+
+        <form method="POST" action="{{ url_for('edit_product', id=product.id) }}" class="form-body">
+            <!-- نام محصول -->
+            <div class="form-group-3d">
+                <label class="label-3d">نام محصول:</label>
+                <input type="text" name="name" value="{{ product.name }}" required class="input-3d" placeholder="مثلاً: چلو کباب کوبیده ممتاز">
+            </div>
+
+            <!-- دسته‌بندی -->
+            <div class="form-group-3d">
+                <label class="label-3d">دسته‌بندی:</label>
+                <div class="select-container-3d">
+                    <select name="category" class="select-3d" required>
+                        <option value="چلو کوبیده">چلو کوبیده</option>
+                        <option value="چلو جوجه ها">چلو جوجه ها</option>
+                        <option value="چلو برگ ها">چلو برگ ها</option>
+                        <option value="چلو سلطنتی ها">چلو سلطنتی ها</option>
+                        <option value="غذای ایرانی">غذای ایرانی</option>
+                        <option value="چلو خالی">چلو خالی</option>
+                        <option value="پیش غذا">پیش غذا</option>
+                        <option value="نوشیدنی">نوشیدنی</option>
+                    </select>
+                    <span class="arrow-3d">▼</span>
+                </div>
+            </div>
+
+            <!-- قیمت -->
+            <div class="form-group-3d">
+                <label class="label-3d">قیمت (تومان):</label>
+                <input type="number" name="price" value="{{ product.price }}" required class="input-3d" placeholder="مثلاً: 250000">
+            </div>
+
+            <!-- دکمه‌ها -->
+            <div class="btn-group-3d">
+                <button type="submit" class="btn-submit-3d">
+                    <span>💾</span> ثبت تغییرات
+                </button>
+                <a href="{{ url_for('add_product') }}" class="btn-cancel-3d">
+                    انصراف و بازگشت
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.edit-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px 15px;
+    direction: rtl;
+    font-family: inherit;
+}
+
+.edit-card-3d {
+    background: #ffffff;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 16px;
+    border: 1.5px solid #d4dfce;
+    box-shadow: 0 10px 25px rgba(46, 68, 35, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    transition: transform 0.2s ease;
+}
+
+.card-header-3d {
+    background: linear-gradient(135deg, #47612f 0%, #2e4423 100%);
+    color: #ffffff;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 3px solid #24351b;
+}
+
+.card-header-3d h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.header-icon {
+    font-size: 20px;
+}
+
+.form-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.form-group-3d {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.label-3d {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #2e4423;
+}
+
+.input-3d {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 14px;
+    font-size: 14px;
+    border-radius: 10px;
+    border: 1.5px solid #a4bfa0;
+    border-bottom: 3.5px solid #6c8a66;
+    background: #fbfdfa;
+    color: #1a2e16;
+    outline: none;
+    transition: all 0.15s ease;
+}
+
+.input-3d:focus {
+    background: #ffffff;
+    border-color: #47612f;
+    border-bottom-color: #2e4423;
+    box-shadow: 0 0 0 3px rgba(71, 97, 47, 0.15);
+    transform: translateY(1px);
+}
+
+.select-container-3d {
+    position: relative;
+    width: 100%;
+}
+
+.select-3d {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    box-sizing: border-box;
+    padding: 11px 14px 11px 36px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: 1.5px solid #a4bfa0;
+    border-bottom: 3.5px solid #6c8a66;
+    background: linear-gradient(180deg, #ffffff 0%, #f4f8f1 100%);
+    color: #1a2e16;
+    outline: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.select-3d:focus {
+    border-color: #47612f;
+    border-bottom-color: #2e4423;
+    transform: translateY(1px);
+}
+
+.arrow-3d {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    font-size: 10px;
+    color: #47612f;
+}
+
+.btn-group-3d {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.btn-submit-3d {
+    flex: 2;
+    background: linear-gradient(180deg, #5b7c3d 0%, #47612f 100%);
+    color: #fff;
+    border: 1.5px solid #3c5427;
+    border-bottom: 4px solid #233316;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.12s ease;
+    box-shadow: 0 4px 10px rgba(71, 97, 47, 0.25);
+}
+
+.btn-submit-3d:hover {
+    background: linear-gradient(180deg, #678b46 0%, #4e6c34 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 12px rgba(71, 97, 47, 0.3);
+}
+
+.btn-submit-3d:active {
+    transform: translateY(3px);
+    border-bottom-width: 1.5px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.btn-cancel-3d {
+    flex: 1;
+    text-align: center;
+    text-decoration: none;
+    background: #f1f3f0;
+    color: #555;
+    border: 1.5px solid #d0d5ce;
+    border-bottom: 3.5px solid #b2b8af;
+    border-radius: 10px;
+    padding: 12px 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.12s ease;
+}
+
+.btn-cancel-3d:hover {
+    background: #e6e9e4;
+    color: #222;
+}
+
+.btn-cancel-3d:active {
+    transform: translateY(2px);
+    border-bottom-width: 1.5px;
+}
+</style>
+{% endblock %}

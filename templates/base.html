@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}پنل مدیریت رستوران زیتون{% endblock %} | Zeytoon</title>
+
+    <!-- لینک به استایل اصلی -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- فونت Vazirmatn از CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+</head>
+<body>
+    <div class="wrapper">
+
+        <!-- سایدبار مدرن -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-text">
+                    <h2 class="tii">رستوران زیتون</h2>
+                    <span>Zeytoon Admin Panel</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <ul class="nav-links">
+                    <li>
+                        <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
+                            <span class="icon">📊</span>
+                            <span class="text">داشبورد و فعالیت‌ها</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('admin_orders') }}" class="{% if request.endpoint in ['admin_orders', 'admin_order_set_status', 'admin_order_confirm', 'admin_order_cancel'] %}active{% endif %}">
+                            <span class="icon">📦</span>
+                            <span class="text">مدیریت سفارش‌ها</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('add_product') }}" class="{% if request.endpoint == 'add_product' %}active{% endif %}">
+                            <span class="icon">🍲</span>
+                            <span class="text">افزودن محصول (منو)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('upload_image') }}" class="{% if request.endpoint == 'upload_image' %}active{% endif %}">
+                            <span class="icon">🖼️</span>
+                            <span class="text">مدیریت و آپلود عکس</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('change_password') }}" class="{% if request.endpoint == 'change_password' %}active{% endif %}">
+                            <span class="icon">🔑</span>
+                            <span class="text">تغییر رمز عبور</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="{{ url_for('logout') }}" class="btn-logout">
+                    <span class="icon">🚪</span>
+                    <span class="text">خروج از سیستم</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- بخش محتوای اصلی -->
+        <main class="main-content">
+
+            <!-- پیام‌های سیستم (Flash Messages) -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, msg in messages %}
+                            <div class="alert alert-{{ category }}">
+                                <span class="alert-icon">
+                                    {% if category == 'success' %}✓
+                                    {% elif category == 'danger' or category == 'error' %}⚠️
+                                    {% else %}ℹ️{% endif %}
+                                </span>
+                                <span class="alert-text">{{ msg }}</span>
+                                <button type="button" class="alert-close" onclick="this.parentElement.remove();">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- محتوای صفحات مختلف اینجا بارگذاری می‌شود -->
+            <div class="content-area">
+                {% block content %}{% endblock %}
+            </div>
+
+        </main>
+    </div>
+</body>
+</html>

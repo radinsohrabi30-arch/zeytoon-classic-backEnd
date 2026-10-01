@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورود | رستوران زیتون</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        :root {
+            --gold-primary: #d4af37;
+            --gold-shadow: #997a15;
+            --gold-glow: rgba(212, 175, 55, 0.4);
+            --olive-dark: #141f10;
+            --olive-card: #202e1a;
+            --text-light: #f5f6fa;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Vazirmatn', Tahoma, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: radial-gradient(circle at 50% 30%, #2f4523, var(--olive-dark) 85%);
+            perspective: 1200px;
+            overflow: hidden;
+        }
+
+        .ambient-glow {
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.15), transparent 70%);
+            border-radius: 50%;
+            filter: blur(40px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .card-container {
+            position: relative;
+            z-index: 1;
+            perspective: 1000px;
+        }
+
+        .login-box {
+            width: 380px;
+            padding: 40px 32px 30px;
+            background: linear-gradient(145deg, rgba(38, 55, 30, 0.95), rgba(24, 36, 19, 0.98));
+            border-radius: 24px;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow:
+                0 30px 60px rgba(0, 0, 0, 0.7),
+                0 15px 25px rgba(0, 0, 0, 0.5),
+                inset 0 1px 1px rgba(255, 255, 255, 0.2),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.6);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+        }
+
+        .login-box:hover {
+            box-shadow:
+                0 35px 70px rgba(0, 0, 0, 0.8),
+                0 0 25px var(--gold-glow),
+                inset 0 1px 2px rgba(255, 255, 255, 0.3);
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--gold-primary);
+            margin: 0 0 24px 0;
+            font-size: 1.6rem;
+            font-weight: 800;
+            text-shadow: 0 3px 6px rgba(0, 0, 0, 0.6), 0 0 12px var(--gold-glow);
+            transform: translateZ(25px);
+        }
+
+        .alert {
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            text-align: center;
+            transform: translateZ(15px);
+        }
+        .alert-danger {
+            background: rgba(180, 40, 40, 0.25);
+            border: 1px solid #d9534f;
+            color: #ff9b9b;
+        }
+        .alert-success {
+            background: rgba(40, 167, 69, 0.25);
+            border: 1px solid #28a745;
+            color: #9fe5aa;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            transform: translateZ(20px);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e2e8f0;
+            font-size: 0.92rem;
+            font-weight: 500;
+        }
+
+        .password-field-wrapper {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid rgba(212, 175, 55, 0.25);
+            border-radius: 14px;
+            background: #152011;
+            color: #ffffff;
+            font-size: 1rem;
+            outline: none;
+            box-shadow:
+                inset 3px 3px 6px rgba(0, 0, 0, 0.6),
+                inset -2px -2px 5px rgba(255, 255, 255, 0.04);
+            transition: all 0.25s ease;
+        }
+
+        /* فاصله دادن از چپ برای اینکه متن زیر آیکون چشم نرود */
+        .password-field-wrapper input {
+            padding-left: 45px;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            border-color: var(--gold-primary);
+            box-shadow:
+                inset 2px 2px 4px rgba(0, 0, 0, 0.5),
+                0 0 12px var(--gold-glow);
+        }
+
+        /* دکمه چشم / Show Password */
+        .toggle-password-btn {
+            position: absolute;
+            left: 12px;
+            background: none;
+            border: none;
+            color: #8c9e82;
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: color 0.2s ease, transform 0.15s ease;
+            outline: none;
+            user-select: none;
+        }
+
+        .toggle-password-btn:hover {
+            color: var(--gold-primary);
+            transform: scale(1.1);
+        }
+
+        .toggle-password-btn svg {
+            width: 21px;
+            height: 21px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .btn-3d {
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            background: linear-gradient(180deg, #ecc348 0%, var(--gold-primary) 100%);
+            border: none;
+            border-radius: 14px;
+            color: #141f10;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            position: relative;
+            transform: translateZ(30px);
+            box-shadow:
+                0 6px 0 var(--gold-shadow),
+                0 12px 18px rgba(0, 0, 0, 0.5);
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.2s;
+        }
+
+        .btn-3d:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn-3d:active {
+            transform: translateZ(15px) translateY(4px);
+            box-shadow:
+                0 2px 0 var(--gold-shadow),
+                0 5px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .register-footer {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 0.92rem;
+            color: #c4d1be;
+            transform: translateZ(20px);
+        }
+
+        .register-link {
+            color: var(--gold-primary);
+            text-decoration: none;
+            font-weight: bold;
+            margin-right: 6px;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .register-link:hover {
+            color: #fff;
+            text-shadow: 0 0 8px var(--gold-glow);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow"></div>
+
+    <div class="card-container">
+        <div class="card login-box" id="loginCard">
+            <h2>ورود به پنل زیتون</h2>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, msg in messages %}
+                        <div class="alert alert-{{ category }}">{{ msg }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST">
+                <div class="form-group">
+                    <label>نام کاربری:</label>
+                    <input type="text" name="username" autocomplete="off" required>
+                </div>
+                <div class="form-group">
+                    <label>رمز عبور:</label>
+                    <div class="password-field-wrapper">
+                        <input type="password" name="password" id="passwordInput" required>
+                        <button type="button" class="toggle-password-btn" id="togglePasswordBtn" title="نمایش/عدم نمایش رمز">
+                            <!-- آیکون چشم باز (پیش‌فرض) -->
+                            <svg id="eyeOpenIcon" viewBox="0 0 24 24">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <!-- آیکون چشم خط‌خورده (در حالت مخفی اولیه) -->
+                            <svg id="eyeClosedIcon" viewBox="0 0 24 24" style="display: none;">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-3d">ورود به پنل</button>
+            </form>
+
+            <div class="register-footer">
+                <span>حساب کاربری ندارید؟</span>
+                <a href="{{ url_for('register') if 'register' in url_for.__globals__['current_app'].view_functions else '#' }}" class="register-link">ساخت حساب کاربری</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // عملکرد دکمه نمایش/عدم نمایش رمز عبور
+        const passwordInput = document.getElementById('passwordInput');
+        const toggleBtn = document.getElementById('togglePasswordBtn');
+        const eyeOpen = document.getElementById('eyeOpenIcon');
+        const eyeClosed = document.getElementById('eyeClosedIcon');
+
+        toggleBtn.addEventListener('click', () => {
+            const isPassword = passwordInput.type === 'password';
+            passwordInput.type = isPassword ? 'text' : 'password';
+            eyeOpen.style.display = isPassword ? 'none' : 'block';
+            eyeClosed.style.display = isPassword ? 'block' : 'none';
+        });
+
+        // افکت حرکت سه‌بعدی کارت با ماوس
+        const card = document.getElementById('loginCard');
+        const container = document.querySelector('.card-container');
+
+        container.addEventListener('mousemove', (e) => {
+            const rect = container.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+
+            const rotateX = -(y / (rect.height / 2)) * 10;
+            const rotateY = (x / (rect.width / 2)) * 10;
+
+            card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        container.addEventListener('mouseleave', () => {
+            card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+    </script>
+</body>
+</html>

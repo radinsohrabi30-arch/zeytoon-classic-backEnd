@@ -1,0 +1,578 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  :root {
+    --gold-primary: #d4af37;
+    --gold-light: #f3e5ab;
+    --olive-glow: rgba(74, 222, 128, 0.15);
+    --dark-card: rgba(18, 26, 22, 0.75);
+    --dark-border: rgba(255, 255, 255, 0.08);
+  }
+
+  .orders-wrapper {
+    padding: 28px;
+    direction: rtl;
+    color: #f8fafc;
+    font-family: inherit;
+    animation: fadeIn 0.4s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* هدر لوکس */
+  .header-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding: 22px 28px;
+    background: radial-gradient(circle at 100% 0%, rgba(46, 80, 60, 0.35) 0%, rgba(15, 23, 19, 0.9) 100%);
+    border: 1px solid var(--dark-border);
+    border-radius: 24px;
+    box-shadow: 0 20px 40px -15px rgba(0,0,0,0.7);
+    backdrop-filter: blur(16px);
+  }
+
+  .header-box h2 {
+    font-size: 1.45rem;
+    font-weight: 800;
+    margin: 0;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    letter-spacing: -0.5px;
+  }
+
+  .header-badge {
+    background: rgba(212, 175, 55, 0.12);
+    color: var(--gold-light);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    padding: 8px 18px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.1);
+  }
+
+  /* فیلتر تب‌ها */
+  .filter-pills {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .pill-link {
+    text-decoration: none;
+    padding: 9px 20px;
+    border-radius: 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--dark-border);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill-link:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .pill-link.active {
+    background: linear-gradient(135deg, #2e5a44 0%, #173224 100%);
+    color: #ffffff;
+    border-color: rgba(74, 222, 128, 0.4);
+    box-shadow: 0 4px 20px rgba(46, 90, 68, 0.45);
+  }
+
+  /* جدول و کانتینر اصلی */
+  .table-card {
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(20px);
+  }
+
+  .orders-table {
+    width: 100%;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: #e2e8f0;
+  }
+
+  .orders-table thead th {
+    background: rgba(10, 16, 13, 0.6);
+    padding: 18px 22px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #94a3b8;
+    border-bottom: 1px solid var(--dark-border);
+    text-align: right;
+    letter-spacing: 0.3px;
+  }
+
+  .orders-table thead th.center, .orders-table tbody td.center {
+    text-align: center;
+  }
+
+  .orders-table tbody td {
+    padding: 20px 22px;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    font-size: 0.92rem;
+  }
+
+  .order-row {
+    cursor: pointer;
+    transition: background 0.25s, transform 0.2s;
+  }
+
+  .order-row:hover {
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  .order-row.is-open {
+    background: rgba(46, 90, 68, 0.18);
+  }
+
+  /* نشان شناسه */
+  .order-id-badge {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+    padding: 5px 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  /* خلاصه آیتم‌ها */
+  .item-chip {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    padding: 4px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    margin: 2px 0;
+  }
+
+  /* بج‌های مدرن وضعیت */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+
+  .st-pending   { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+  .st-pending .status-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+
+  .st-confirmed { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+  .st-confirmed .status-dot { background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
+
+  .st-preparing { background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+  .st-preparing .status-dot { background: #c084fc; box-shadow: 0 0 8px #c084fc; }
+
+  .st-sent      { background: rgba(6, 182, 212, 0.12); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3); }
+  .st-sent .status-dot { background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
+
+  .st-delivered { background: rgba(34, 197, 94, 0.12); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
+  .st-delivered .status-dot { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+
+  .st-canceled  { background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+  .st-canceled .status-dot { background: #f87171; box-shadow: 0 0 8px #f87171; }
+
+  /* بخش زمان‌ها در ستون وضعیت */
+  .time-preview-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(212, 175, 55, 0.08);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    color: var(--gold-light);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 0.74rem;
+    margin-top: 6px;
+  }
+
+  /* پنل کشویی بازشونده (Accordion) */
+  .order-details-row td {
+    padding: 0 24px 24px 24px !important;
+    background: rgba(8, 14, 11, 0.5);
+  }
+
+  .details-card-inner {
+    background: linear-gradient(135deg, rgba(20, 32, 26, 0.95) 0%, rgba(12, 19, 15, 0.98) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 24px;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.4);
+  }
+
+  @media (max-width: 1100px) {
+    .details-card-inner { grid-template-columns: 1fr; }
+  }
+
+  .section-head {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--gold-primary);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding-bottom: 8px;
+  }
+
+  .item-list-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+  }
+
+  /* فرم و دکمه‌ها */
+  .custom-input {
+    background: rgba(8, 13, 10, 0.8);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    width: 100%;
+    outline: none;
+    transition: 0.2s;
+    box-sizing: border-box;
+  }
+
+  .custom-input:focus {
+    border-color: #4ade80;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.15);
+  }
+
+  .btn-save-luxury {
+    background: linear-gradient(135deg, #2e5a44 0%, #1b382a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: white;
+    padding: 11px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+
+  .btn-save-luxury:hover {
+    filter: brightness(1.2);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(46, 90, 68, 0.4);
+  }
+
+  /* دکمه لغو سفارش */
+  .btn-cancel-luxury {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+    padding: 10px;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-cancel-luxury:hover {
+    background: rgba(239, 68, 68, 0.25);
+    color: #fee2e2;
+    border-color: rgba(239, 68, 68, 0.6);
+    transform: translateY(-2px);
+  }
+
+  .chevron-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.04);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.3s;
+    color: #94a3b8;
+  }
+
+  .order-row.is-open .chevron-btn {
+    transform: rotate(180deg);
+    background: rgba(74, 222, 128, 0.2);
+    color: #4ade80;
+  }
+</style>
+
+<div class="orders-wrapper">
+  <!-- هدر صفحه -->
+  <div class="header-box">
+    <h2>
+      <span style="font-size: 1.6rem;">📦</span> مدیریت و پیگیری سفارش‌ها
+    </h2>
+    <div class="header-badge">
+      مجموع سفارش‌ها: {{ orders|length }}
+    </div>
+  </div>
+
+  <!-- نوار تب‌ها و فیلترها -->
+  <div class="filter-pills">
+    <a href="{{ url_for('admin_orders') }}" class="pill-link {% if not status %}active{% endif %}">
+      📋 همه سفارش‌ها
+    </a>
+    <a href="{{ url_for('admin_orders', status='pending') }}" class="pill-link {% if status == 'pending' %}active{% endif %}">
+      🟡 در انتظار تایید
+    </a>
+    <a href="{{ url_for('admin_orders', status='confirmed') }}" class="pill-link {% if status == 'confirmed' %}active{% endif %}">
+      🔵 تایید شده
+    </a>
+    <a href="{{ url_for('admin_orders', status='preparing') }}" class="pill-link {% if status == 'preparing' %}active{% endif %}">
+      👨‍🍳 در حال آماده‌سازی
+    </a>
+    <a href="{{ url_for('admin_orders', status='sent') }}" class="pill-link {% if status == 'sent' %}active{% endif %}">
+      🛵 ارسال شده
+    </a>
+    <a href="{{ url_for('admin_orders', status='delivered') }}" class="pill-link {% if status == 'delivered' %}active{% endif %}">
+      🟢 تحویل داده شده
+    </a>
+    <a href="{{ url_for('admin_orders', status='canceled') }}" class="pill-link {% if status == 'canceled' %}active{% endif %}">
+      🔴 لغو شده
+    </a>
+  </div>
+
+  <!-- جدول سفارش‌ها -->
+  <div class="table-card">
+    <div style="overflow-x: auto;">
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th class="center" style="width: 90px;">شناسه</th>
+            <th>مشخصات مشتری</th>
+            <th>خلاصه اقلام</th>
+            <th class="center">مبلغ سفارش</th>
+            <th class="center">وضعیت و زمان‌ها</th>
+            <th class="center" style="width: 60px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <!-- سطر سفارش -->
+          <tr class="order-row" onclick="toggleDetails('details-{{ order.id }}', this)">
+            <td class="center">
+              <span class="order-id-badge">#{{ order.id }}</span>
+            </td>
+
+            <td>
+              <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">{{ order.customer_name }}</div>
+              <div style="color: #94a3b8; font-size: 0.82rem; direction: ltr; text-align: right; margin-top: 2px;">
+                📞 {{ order.customer_phone }}
+              </div>
+            </td>
+
+            <td>
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                {% for item in order.items[:2] %}
+                  <div class="item-chip">
+                    <span style="color: #f1f5f9; font-weight: 600;">{{ item.product_name }}</span>
+                    <span style="color: #fbbf24; font-weight: 800;">× {{ item.qty }}</span>
+                  </div>
+                {% endfor %}
+                {% if order.items|length > 2 %}
+                  <span style="font-size: 0.76rem; color: #64748b;">+ {{ order.items|length - 2 }} مورد دیگر...</span>
+                {% endif %}
+              </div>
+            </td>
+
+            <td class="center">
+              <span style="font-weight: 800; color: #facc15; font-size: 1.1rem;">
+                {{ "{:,.0f}".format(order.total_price) }}
+              </span>
+              <span style="font-size: 0.72rem; color: #94a3b8; display: block; margin-top: 2px;">تومان</span>
+            </td>
+
+            <td class="center">
+              <div>
+                <span class="status-badge
+                  {% if order.status == 'pending' %}st-pending
+                  {% elif order.status == 'confirmed' %}st-confirmed
+                  {% elif order.status == 'preparing' %}st-preparing
+                  {% elif order.status == 'sent' %}st-sent
+                  {% elif order.status == 'delivered' %}st-delivered
+                  {% elif order.status == 'canceled' %}st-canceled
+                  {% endif %}">
+                  <span class="status-dot"></span>
+                  {% if order.status == 'pending' %}در انتظار تایید
+                  {% elif order.status == 'confirmed' %}تایید شده
+                  {% elif order.status == 'preparing' %}در حال آماده‌سازی
+                  {% elif order.status == 'sent' %}ارسال شده
+                  {% elif order.status == 'delivered' %}تحویل داده شده
+                  {% elif order.status == 'canceled' %}لغو شده
+                  {% else %}{{ order.status }}{% endif %}
+                </span>
+              </div>
+
+              {% if order.prep_minutes or order.delivery_minutes %}
+              <div class="time-preview-tag">
+                {% if order.prep_minutes %}⏱️ {{ order.prep_minutes }}دقیقه آماده‌سازی{% endif %}
+                {% if order.delivery_minutes %} | 🛵 {{ order.delivery_minutes }}دقیقه ارسال{% endif %}
+              </div>
+              {% endif %}
+            </td>
+
+            <td class="center">
+              <div class="chevron-btn">▼</div>
+            </td>
+          </tr>
+
+          <!-- بخش کشویی جزئیات -->
+          <tr id="details-{{ order.id }}" class="order-details-row" style="display: none;">
+            <td colspan="6">
+              <div class="details-card-inner">
+                <!-- ستون ۱: لیست آیتم‌ها -->
+                <div>
+                  <div class="section-head">
+                    <span>🧾</span> ریز اقلام سفارش
+                  </div>
+                  <div style="max-height: 200px; overflow-y: auto; padding-left: 4px;">
+                    {% for item in order.items %}
+                    <div class="item-list-row">
+                      <div>
+                        <span style="font-weight: 700; color: #fff;">{{ item.product_name }}</span>
+                        <span style="color: #fbbf24; margin: 0 6px; font-weight: 800;">× {{ item.qty }}</span>
+                      </div>
+                      <div style="color: #94a3b8; font-size: 0.85rem;">
+                        {{ "{:,.0f}".format(item.unit_price * item.qty) }} تومان
+                      </div>
+                    </div>
+                    {% endfor %}
+                  </div>
+                </div>
+
+                <!-- ستون ۲: اطلاعات تحویل و آدرس -->
+                <div>
+                  <div class="section-head">
+                    <span>📍</span> مشخصات ارسال و یادداشت
+                  </div>
+                  <div style="font-size: 0.88rem; color: #cbd5e1; line-height: 1.8;">
+                    <div><b>نوع سفارش:</b> {{ 'بیرون‌بر / ارسال پیک' if order.order_type == 'delivery' else order.order_type }}</div>
+                    <div style="margin-top: 6px;"><b>آدرس:</b> {{ order.address or 'ثبت نشده' }}</div>
+                    {% if order.notes %}
+                    <div style="margin-top: 6px; background: rgba(255,255,255,0.03); padding: 8px; border-radius: 8px;">
+                      <b>یادداشت کاربر:</b> {{ order.notes }}
+                    </div>
+                    {% endif %}
+                  </div>
+                </div>
+
+                <!-- ستون ۳: فرم تنظیم زمان‌ها، وضعیت و عملیات -->
+                <div>
+                  <div class="section-head">
+                    <span>⚙️</span> مدیریت و عملیات سفارش
+                  </div>
+
+                  <!-- فرم زمان آماده‌سازی و تایید -->
+                  <form action="{{ url_for('admin_order_set_times', order_id=order.id) }}" method="POST" onclick="event.stopPropagation();">
+                    <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+                      <div style="flex: 1;">
+                        <label style="font-size: 0.78rem; color: #94a3b8; display: block; margin-bottom: 4px;">آماده‌سازی (دقیقه):</label>
+                        <input type="number" name="prep_minutes" class="custom-input" placeholder="20" value="{{ order.prep_minutes or '' }}">
+                      </div>
+                      <div style="flex: 1;">
+                        <label style="font-size: 0.78rem; color: #94a3b8; display: block; margin-bottom: 4px;">ارسال (دقیقه):</label>
+                        <input type="number" name="delivery_minutes" class="custom-input" placeholder="30" value="{{ order.delivery_minutes or '' }}">
+                      </div>
+                    </div>
+                    <button type="submit" class="btn-save-luxury">
+                      💾 ثبت زمان و شروع آماده‌سازی
+                    </button>
+                  </form>
+
+                  <!-- فرم و دکمه لغو سفارش -->
+                  {% if order.status != 'canceled' %}
+                  <form action="{{ url_for('admin_order_cancel', order_id=order.id) }}" method="POST" onsubmit="return confirm('آیا از لغو این سفارش اطمینان دارید؟');" onclick="event.stopPropagation();">
+                    <button type="submit" class="btn-cancel-luxury">
+                      <span>⛔</span> لغو و رد سفارش
+                    </button>
+                  </form>
+                  {% endif %}
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 70px 20px; color: #64748b;">
+              <div style="font-size: 2.8rem; margin-bottom: 12px;">📭</div>
+              <div style="font-size: 1rem; font-weight: 600;">هیچ سفارشی در این بخش یافت نشد.</div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleDetails(rowId, triggerRow) {
+    const detailsRow = document.getElementById(rowId);
+
+    if (detailsRow.style.display === 'none' || detailsRow.style.display === '') {
+      document.querySelectorAll('.order-details-row').forEach(row => row.style.display = 'none');
+      document.querySelectorAll('.order-row').forEach(row => row.classList.remove('is-open'));
+
+      detailsRow.style.display = 'table-row';
+      triggerRow.classList.add('is-open');
+    } else {
+      detailsRow.style.display = 'none';
+      triggerRow.classList.remove('is-open');
+    }
+  }
+</script>
+{% endblock %}

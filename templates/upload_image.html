@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h2>مدیریت و افزودن عکس</h2>
+    <div class="card">
+        <form method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>عنوان / برچسب تصویر:</label>
+                <input type="text" name="title" placeholder="مثال: دکوراسیون سالن اصلی" required>
+            </div>
+            <div class="form-group">
+                <label>انتخاب فایل عکس:</label>
+                <input type="file" name="image" accept="image/*" required>
+            </div>
+            <button type="submit" class="btn btn-primary">آپلود عکس</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>گالری تصاویر رستوران</h3>
+        <div class="gallery-grid">
+            {% for img in images %}
+            <div class="gallery-item">
+                <div class="img-wrapper">
+                    <img src="{{ url_for('static', filename='uploads/' + img.filename) }}" alt="{{ img.title }}">
+                </div>
+                <div class="gallery-info">
+                    <span class="img-title">{{ img.title }}</span>
+                    <!-- دکمه حذف عکس با فرم امن POST -->
+                   <form action="{{ url_for('delete_image', id=img.id) }}" method="POST" onsubmit="return confirm('آیا از حذف این عکس مطمئن هستید؟');" style="margin: 0;">
+                        <button type="submit" class="btn-delete-img" title="حذف عکس">
+                             🗑️ حذف
+                        </button>
+                    </form>
+
+            </div>
+            {% else %}
+            <p>هنوز عکسی آپلود نشده است.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+<style>
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+    margin-top: 15px;
+    direction: rtl;
+}
+
+.gallery-item {
+    background: #ffffff;
+    border: 1.5px solid #dce5d6;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.gallery-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+}
+
+.img-wrapper {
+    width: 100%;
+    height: 160px;
+    background-color: #f1f5eb;
+    overflow: hidden;
+}
+
+.img-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.gallery-info {
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #fafcfa;
+    border-top: 1px solid #eef3eb;
+}
+
+.img-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2e4423;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.btn-delete-img {
+    background: linear-gradient(180deg, #ff5c5c 0%, #d93838 100%);
+    color: #fff;
+    border: 1px solid #b32424;
+    border-bottom: 3px solid #8e1717;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.1s ease;
+}
+
+.btn-delete-img:hover {
+    background: linear-gradient(180deg, #ff6e6e 0%, #e64545 100%);
+}
+
+.btn-delete-img:active {
+    transform: translateY(2px);
+    border-bottom-width: 1px;
+}
+</style>
+{% endblock %}
