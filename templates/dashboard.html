@@ -1,8 +1,17 @@
 {% extends 'base.html' %}
 {% block content %}
-    <div class="header-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div class="header-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
         <h2>داشبورد مدیریتی</h2>
-        <div style="display: flex; gap: 10px; align-items: center;">
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <!-- 🔘 دکمه کنترل وضعیت شعبه -->
+            <button id="branchToggleBtn" onclick="toggleBranchStatus()"
+                    style="padding: 8px 14px; border-radius: 8px; font-weight: bold; font-size: 14px; border: none; cursor: pointer; transition: all 0.2s;">
+                <span id="branchStatusText">در حال بارگذاری وضعیت شعبه...</span>
+            </button>
+
+            <a href="/admin/messages" class="btn" style="background: #475569; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; font-size: 14px;">
+                📩 پیام‌های تماس {% if unread_messages %}<span style="background: #ef4444; color: #fff; padding: 2px 6px; border-radius: 10px; font-size: 11px;">{{ unread_messages }}</span>{% endif %}
+            </a>
             <a href="/orders" class="btn" style="background: #0f766e; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; font-size: 14px;">📦 مشاهده سفارش‌ها</a>
             <span>کاربر فعال: <b>{{ current_user.username }}</b></span>
         </div>
@@ -19,6 +28,17 @@
                 <p class="stat-number" style="font-size: 22px; font-weight: bold; color: #d97706;">{{ pending_orders }} مورد</p>
             </div>
         </div>
+
+        <!-- کارت پیام‌های خوانده‌نشده -->
+        <a href="/admin/messages" style="text-decoration: none; color: inherit;">
+            <div class="stat-card" style="border-right: 4px solid #3b82f6; background: #fff; padding: 16px; border-radius: 10px;">
+                <div class="stat-icon" style="font-size: 24px;">📩</div>
+                <div class="stat-info">
+                    <h3>پیام‌های جدید تماس</h3>
+                    <p class="stat-number" style="font-size: 22px; font-weight: bold; color: #2563eb;">{{ unread_messages or 0 }} پیام</p>
+                </div>
+            </div>
+        </a>
 
         <!-- کارت کل سفارش‌ها -->
         <div class="stat-card" style="border-right: 4px solid #0f766e; background: #fff; padding: 16px; border-radius: 10px;">
@@ -124,4 +144,56 @@
             </tbody>
         </table>
     </div>
+
+    <!-- کدهای جاوااسکریپت برای مدیریت وضعیت باز/بسته بودن شعبه -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        fetchBranchStatus();
+    });
+
+    function fetchBranchStatus() {
+        fetch('/api/branch/status')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateBranchButtonUI(data.branch_open);
+                }
+            })
+            .catch(err => console.error('خطا در دریافت وضعیت شعبه:', err));
+    }
+
+    function toggleBranchStatus() {
+        fetch('/admin/branch/toggle', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                updateBranchButtonUI(data.branch_open);
+            } else {
+                alert('خطا در تغییر وضعیت شعبه');
+            }
+        })
+        .catch(err => console.error('خطا در تغییر وضعیت شعبه:', err));
+    }
+
+    function updateBranchButtonUI(isOpen) {
+        const btn = document.getElementById('branchToggleBtn');
+        const textSpan = document.getElementById('branchStatusText');
+
+        if (isOpen) {
+            btn.style.background = '#22c55e';
+            btn.style.color = '#fff';
+            textSpan.innerHTML = '🟢 شعبه باز است — بستن';
+        } else {
+            btn.style.background = '#ef4444';
+            btn.style.color = '#fff';
+            textSpan.innerHTML = '🔴 شعبه بسته است — باز کردن';
+        }
+    }
+    </script>
 {% endblock %}

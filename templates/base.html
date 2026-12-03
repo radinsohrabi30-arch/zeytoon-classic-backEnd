@@ -38,7 +38,13 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{{ url_for('add_product') }}" class="{% if request.endpoint == 'add_product' %}active{% endif %}">
+                        <a href="{{ url_for('admin_users') }}" class="{% if request.endpoint in ['admin_users', 'admin_update_user_wallet'] %}active{% endif %}">
+                            <span class="icon">👥</span>
+                            <span class="text">باشگاه مشتریان و کاربران</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('add_product') }}" class="{% if request.endpoint in ['add_product', 'edit_product'] %}active{% endif %}">
                             <span class="icon">🍲</span>
                             <span class="text">افزودن محصول (منو)</span>
                         </a>

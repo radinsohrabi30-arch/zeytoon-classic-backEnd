@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="header-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <div>
+        <h2 style="margin: 0; font-size: 22px; color: #1e293b;">📩 پیام‌های تماس با ما</h2>
+        <span style="font-size: 13px; color: #64748b;">پیام‌ها و نظرات ارسال‌شده توسط کاربران وب‌سایت</span>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn" style="background: #334155; color: #fff; text-decoration: none; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: bold;">
+        ⬅️ بازگشت به داشبورد
+    </a>
+</div>
+
+<div class="card" style="background: #fff; border-radius: 14px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e2e8f0;">
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: right; font-size: 14px;">
+            <thead>
+                <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; color: #475569;">
+                    <th style="padding: 14px;">شناسه</th>
+                    <th style="padding: 14px;">نام و نام خانوادگی</th>
+                    <th style="padding: 14px;">شماره همراه</th>
+                    <th style="padding: 14px; width: 45%;">متن پیام</th>
+                    <th style="padding: 14px;">تاریخ و ساعت</th>
+                    <th style="padding: 14px; text-align: center;">وضعیت</th>
+                    <th style="padding: 14px; text-align: center;">عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for msg in messages %}
+                <tr style="border-bottom: 1px solid #f1f5f9; {% if not msg.is_read %}background: #fffbeb; font-weight: 600;{% endif %}">
+                    <td style="padding: 14px; color: #94a3b8;">#{{ msg.id }}</td>
+                    <td style="padding: 14px; color: #0f172a;">{{ msg.name }}</td>
+                    <td style="padding: 14px; font-family: monospace; direction: ltr; text-align: right;">
+                        <a href="tel:{{ msg.phone }}" style="color: #0f766e; text-decoration: none; font-weight: bold;">{{ msg.phone }}</a>
+                    </td>
+                    <td style="padding: 14px; line-height: 1.7; color: #334155; white-space: pre-wrap;">{{ msg.message }}</td>
+                    <td style="padding: 14px; color: #64748b; font-size: 13px; white-space: nowrap;">
+                        {{ msg.created_at.strftime('%Y/%m/%d - %H:%M') if msg.created_at else '-' }}
+                    </td>
+                    <td style="padding: 14px; text-align: center;">
+                        {% if msg.is_read %}
+                            <span style="display: inline-block; padding: 4px 10px; border-radius: 9999px; font-size: 12px; background: #f1f5f9; color: #64748b;">خوانده شده</span>
+                        {% else %}
+                            <span style="display: inline-block; padding: 4px 10px; border-radius: 9999px; font-size: 12px; background: #fef3c7; color: #b45309; border: 1px solid #fde68a;">جدید</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 14px; text-align: center; white-space: nowrap;">
+                        {% if not msg.is_read %}
+                        <form action="{{ url_for('admin_mark_message_read', msg_id=msg.id) }}" method="POST" style="display: inline;">
+                            <button type="submit" style="background: #0f766e; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; margin-left: 4px; font-weight: bold;">
+                                خواندم
+                            </button>
+                        </form>
+                        {% endif %}
+                        <form action="{{ url_for('admin_delete_message', msg_id=msg.id) }}" method="POST" style="display: inline;" onsubmit="return confirm('آیا از حذف این پیام مطمئن هستید؟');">
+                            <button type="submit" style="background: #ef4444; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: bold;">
+                                حذف
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 40px; color: #94a3b8; font-size: 15px;">
+                        📭 هیچ پیامی تاکنون ثبت نشده است.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

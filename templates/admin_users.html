@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  :root {
+    --gold: #dfb755;
+    --gold-glow: rgba(223, 183, 85, 0.15);
+    --gold-border: rgba(223, 183, 85, 0.35);
+    --bg-surface: rgba(18, 28, 22, 0.9);
+  }
+
+  .admin-page-container {
+    padding: 24px;
+    direction: rtl;
+    color: #f1f5f9;
+  }
+
+  .luxury-header-card {
+    background: radial-gradient(circle at 100% 0%, rgba(46, 80, 60, 0.4) 0%, rgba(13, 24, 14, 0.95) 100%);
+    border: 1px solid rgba(223, 183, 85, 0.25);
+    border-radius: 20px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .table-container {
+    background: var(--bg-surface);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+  }
+
+  .luxury-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: right;
+  }
+
+  .luxury-table th {
+    background: rgba(10, 16, 13, 0.9);
+    padding: 16px 20px;
+    font-size: 0.82rem;
+    color: #94a3b8;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .luxury-table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    vertical-align: middle;
+  }
+
+  .luxury-table tr:hover {
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .badge-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .badge-gold {
+    background: var(--gold-glow);
+    border: 1px solid var(--gold-border);
+    color: var(--gold);
+  }
+
+  .badge-purple {
+    background: rgba(168, 85, 247, 0.12);
+    border: 1px solid rgba(168, 85, 247, 0.35);
+    color: #d8b4fe;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+  }
+
+  .modal-box {
+    background: #14201a;
+    border: 1px solid var(--gold-border);
+    border-radius: 20px;
+    width: 92%;
+    max-width: 440px;
+    padding: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+    direction: rtl;
+  }
+</style>
+
+<div class="admin-page-container">
+
+  <!-- کارت هدر -->
+  <div class="luxury-header-card">
+    <div>
+      <h2 style="margin: 0; font-size: 1.35rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px;">
+        <span>👥</span> باشگاه مشتریان و کاربران زیتون
+      </h2>
+      <p style="margin: 4px 0 0; font-size: 0.8rem; color: #94a3b8;">
+        مشاهده سوابق، شارژ کیف پول، سطح و امتیازات وفاداری
+      </p>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <input
+        type="text"
+        id="userSearch"
+        placeholder="جستجوی سریع..."
+        onkeyup="searchUsers()"
+        style="background: #080d0a; border: 1px solid rgba(255,255,255,0.15); border-radius: 50px; padding: 8px 18px; color: #fff; font-size: 0.85rem; outline: none; width: 220px;"
+      >
+      <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 50px; font-size: 0.85rem; font-weight: 700;">
+        کل کاربران: <span style="color: var(--gold);">{{ users|length }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- پیام‌های فلش سیستم -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div style="margin-bottom: 16px; padding: 12px 18px; border-radius: 12px; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; font-size: 0.85rem; font-weight: 600;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <!-- جدول -->
+  <div class="table-container">
+    <div style="overflow-x: auto;">
+      <table class="luxury-table" id="usersTable">
+        <thead>
+          <tr>
+            <th style="text-align: center; width: 60px;">#</th>
+            <th>مشخصات کاربر</th>
+            <th style="text-align: center;">شماره تماس</th>
+            <th style="text-align: center;">سطح</th>
+            <th style="text-align: center;">تاریخ تولد</th>
+            <th style="text-align: center;">امتیاز باشگاه</th>
+            <th style="text-align: center;">کیف پول</th>
+            <th style="text-align: center; width: 120px;">مدیریت</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr class="user-row-item">
+            <td style="text-align: center; color: #64748b; font-weight: 700;">
+              {{ loop.index }}
+            </td>
+
+            <td>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 38px; height: 38px; border-radius: 50%; background: #1c3626; border: 1px solid var(--gold-border); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--gold);">
+                  {{ (u.name or u.phone or 'ک')[0] }}
+                </div>
+                <div>
+                  <div style="font-weight: 700; color: #fff; font-size: 0.92rem;" class="user-name-text">
+                    {{ u.name or (u.username if u.role == 'Admin' else 'کاربر بدون نام') }}
+                  </div>
+                  <div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">
+                    نقش: {{ 'ادمین سیستم' if u.role == 'Admin' else 'مشتری' }}
+                  </div>
+                </div>
+              </div>
+            </td>
+
+            <td style="text-align: center; font-family: monospace; font-size: 0.85rem; color: #cbd5e1;" dir="ltr" class="user-phone-text">
+              {{ u.phone or '—' }}
+            </td>
+
+            <td style="text-align: center;">
+              <span style="font-size: 0.8rem; background: rgba(255,255,255,0.06); padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
+                {{ u.level or 'برنزی' }}
+              </span>
+            </td>
+
+            <td style="text-align: center; font-size: 0.82rem; color: #94a3b8;">
+              {% if u.birth_date %}
+                <span>🎂 {{ u.birth_date }}</span>
+              {% else %}
+                <span style="color: #475569;">—</span>
+              {% endif %}
+            </td>
+
+            <td style="text-align: center;">
+              <span class="badge-tag badge-purple">
+                ⭐ {{ "{:,}".format(u.points or 0) }}
+              </span>
+            </td>
+
+            <td style="text-align: center;">
+              <span class="badge-tag badge-gold">
+                {{ "{:,.0f}".format(u.wallet or 0) }} تومان
+              </span>
+            </td>
+
+            <td style="text-align: center;">
+              <button
+                type="button"
+                onclick="openEditModal('{{ u.id }}', '{{ u.name or u.phone }}', '{{ u.points or 0 }}', '{{ u.wallet or 0 }}')"
+                style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: 0.2s;"
+                onmouseover="this.style.background='var(--gold)'; this.style.color='#000';"
+                onmouseout="this.style.background='rgba(255,255,255,0.06)'; this.style.color='#fff';"
+              >
+                ✏️ ویرایش
+              </button>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 60px 20px; color: #64748b;">
+              <div style="font-size: 2.8rem; margin-bottom: 8px;">👥</div>
+              <div style="font-size: 1rem; font-weight: 700; color: #94a3b8;">هیچ کاربری در دیتابیس ثبت نشده است.</div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- مودال ویرایش امتیاز و کیف پول -->
+<div id="userModal" class="modal-overlay" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 14px; margin-bottom: 18px;">
+      <h3 style="margin: 0; font-size: 1.1rem; color: var(--gold);">
+        💎 ویرایش کاربر: <span id="mUserName" style="color: #fff;"></span>
+      </h3>
+      <button type="button" onclick="closeModal()" style="background: none; border: none; color: #94a3b8; font-size: 1.2rem; cursor: pointer;">✕</button>
+    </div>
+
+    <form id="editForm" method="POST" action="">
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; font-size: 0.8rem; color: #94a3b8; margin-bottom: 6px; font-weight: 600;">امتیاز باشگاه مشتریان:</label>
+        <input type="number" id="mUserPoints" name="points" style="width: 100%; box-sizing: border-box; background: #080d0a; border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 10px 14px; color: #fff; font-size: 0.9rem; outline: none;">
+      </div>
+
+      <div style="margin-bottom: 22px;">
+        <label style="display: block; font-size: 0.8rem; color: #94a3b8; margin-bottom: 6px; font-weight: 600;">موجودی کیف پول (تومان):</label>
+        <input type="number" id="mUserWallet" name="wallet" style="width: 100%; box-sizing: border-box; background: #080d0a; border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 10px 14px; color: #fff; font-size: 0.9rem; outline: none;">
+      </div>
+
+      <button type="submit" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #234d36 0%, #152d20 100%); border: 1px solid rgba(74, 222, 128, 0.3); border-radius: 10px; color: #fff; font-weight: 700; cursor: pointer;">
+        💾 ذخیره تغییرات
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  function searchUsers() {
+    const term = document.getElementById('userSearch').value.toLowerCase().trim();
+    const rows = document.querySelectorAll('#usersTable tbody tr.user-row-item');
+
+    rows.forEach(row => {
+      const name = row.querySelector('.user-name-text')?.innerText.toLowerCase() || '';
+      const phone = row.querySelector('.user-phone-text')?.innerText.toLowerCase() || '';
+      if (name.includes(term) || phone.includes(term)) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  }
+
+  function openEditModal(id, name, points, wallet) {
+    document.getElementById('mUserName').innerText = name;
+    document.getElementById('mUserPoints').value = points;
+    document.getElementById('mUserWallet').value = wallet;
+    document.getElementById('editForm').action = `/admin/users/${id}/update-wallet`;
+
+    document.getElementById('userModal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('userModal').style.display = 'none';
+  }
+
+  function closeModalOnBackdrop(e) {
+    if (e.target.id === 'userModal') closeModal();
+  }
+</script>
+{% endblock %}

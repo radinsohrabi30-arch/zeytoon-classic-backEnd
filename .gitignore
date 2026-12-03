@@ -1,4 +1,10 @@
-venv
-zeytoon.db
+venv/
+.venv/
+env/
 __pycache__/
+*.py[cod]
+*$py.class
+instance/
 .DS_Store
+.idea/
+static/uploads/

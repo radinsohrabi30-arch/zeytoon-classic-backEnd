@@ -3,38 +3,43 @@
 {% block content %}
 <style>
   :root {
-    --gold-primary: #d4af37;
-    --gold-light: #f3e5ab;
-    --olive-glow: rgba(74, 222, 128, 0.15);
-    --dark-card: rgba(18, 26, 22, 0.75);
-    --dark-border: rgba(255, 255, 255, 0.08);
+    --gold-primary: #dfb755;
+    --gold-hover: #f3ce72;
+    --gold-dim: rgba(223, 183, 85, 0.15);
+    --gold-border: rgba(223, 183, 85, 0.35);
+    --bg-dark: #0d180e;
+    --card-surface: rgba(18, 28, 22, 0.82);
+    --card-inner: rgba(13, 21, 16, 0.95);
+    --border-subtle: rgba(255, 255, 255, 0.08);
   }
 
   .orders-wrapper {
-    padding: 28px;
+    padding: 24px 28px 40px;
     direction: rtl;
-    color: #f8fafc;
+    color: #f1f5f9;
     font-family: inherit;
-    animation: fadeIn 0.4s ease-out;
+    animation: fadeInPage 0.4s ease-out;
   }
 
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
+  @keyframes fadeInPage {
+    from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* هدر لوکس */
+  /* هدر لوکس بالای صفحه */
   .header-box {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
     margin-bottom: 24px;
     padding: 22px 28px;
-    background: radial-gradient(circle at 100% 0%, rgba(46, 80, 60, 0.35) 0%, rgba(15, 23, 19, 0.9) 100%);
-    border: 1px solid var(--dark-border);
+    background: radial-gradient(circle at 100% 0%, rgba(46, 80, 60, 0.35) 0%, rgba(13, 24, 14, 0.92) 100%);
+    border: 1px solid var(--border-subtle);
     border-radius: 24px;
-    box-shadow: 0 20px 40px -15px rgba(0,0,0,0.7);
-    backdrop-filter: blur(16px);
+    box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(18px);
   }
 
   .header-box h2 {
@@ -48,18 +53,82 @@
     letter-spacing: -0.5px;
   }
 
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* دکمه‌های کنترلی هدر */
+  .btn-sound-toggle {
+    background: var(--gold-dim);
+    color: var(--gold-primary);
+    border: 1px solid var(--gold-border);
+    padding: 9px 18px;
+    border-radius: 50px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .btn-sound-toggle:hover {
+    background: rgba(223, 183, 85, 0.25);
+    border-color: var(--gold-primary);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(223, 183, 85, 0.2);
+  }
+
+  .btn-sound-toggle.active {
+    background: rgba(74, 222, 128, 0.15);
+    color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.4);
+  }
+
   .header-badge {
-    background: rgba(212, 175, 55, 0.12);
-    color: var(--gold-light);
-    border: 1px solid rgba(212, 175, 55, 0.3);
-    padding: 8px 18px;
+    background: rgba(255, 255, 255, 0.04);
+    color: #cbd5e1;
+    border: 1px solid var(--border-subtle);
+    padding: 9px 18px;
     border-radius: 50px;
     font-size: 0.85rem;
     font-weight: 700;
-    box-shadow: 0 0 20px rgba(212, 175, 55, 0.1);
   }
 
-  /* فیلتر تب‌ها */
+  .header-badge span {
+    color: var(--gold-primary);
+    font-weight: 800;
+    margin-right: 4px;
+  }
+
+  .btn-clear-history {
+    background: linear-gradient(135deg, rgba(185, 28, 28, 0.75) 0%, rgba(127, 29, 29, 0.85) 100%);
+    color: #fee2e2;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    padding: 9px 18px;
+    border-radius: 50px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.25s ease;
+  }
+
+  .btn-clear-history:hover {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.95) 0%, rgba(153, 27, 27, 0.95) 100%);
+    color: #ffffff;
+    border-color: rgba(248, 113, 113, 0.7);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+  }
+
+  /* نوار فیلتر سفارش‌ها */
   .filter-pills {
     display: flex;
     gap: 10px;
@@ -69,13 +138,13 @@
 
   .pill-link {
     text-decoration: none;
-    padding: 9px 20px;
+    padding: 10px 20px;
     border-radius: 16px;
     font-size: 0.85rem;
     font-weight: 600;
     color: #94a3b8;
     background: rgba(255, 255, 255, 0.025);
-    border: 1px solid var(--dark-border);
+    border: 1px solid var(--border-subtle);
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     display: inline-flex;
     align-items: center;
@@ -84,25 +153,26 @@
 
   .pill-link:hover {
     color: #ffffff;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.07);
     transform: translateY(-2px);
-    border-color: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.18);
   }
 
   .pill-link.active {
-    background: linear-gradient(135deg, #2e5a44 0%, #173224 100%);
+    background: linear-gradient(135deg, rgba(46, 90, 68, 0.9) 0%, rgba(23, 50, 36, 0.9) 100%);
     color: #ffffff;
-    border-color: rgba(74, 222, 128, 0.4);
+    border-color: rgba(74, 222, 128, 0.45);
     box-shadow: 0 4px 20px rgba(46, 90, 68, 0.45);
+    font-weight: 700;
   }
 
-  /* جدول و کانتینر اصلی */
+  /* کارت و جدول اصلی */
   .table-card {
-    background: var(--dark-card);
-    border: 1px solid var(--dark-border);
+    background: var(--card-surface);
+    border: 1px solid var(--border-subtle);
     border-radius: 26px;
     overflow: hidden;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
     backdrop-filter: blur(20px);
   }
 
@@ -115,22 +185,22 @@
   }
 
   .orders-table thead th {
-    background: rgba(10, 16, 13, 0.6);
-    padding: 18px 22px;
+    background: rgba(10, 16, 13, 0.7);
+    padding: 18px 24px;
     font-size: 0.82rem;
     font-weight: 700;
     color: #94a3b8;
-    border-bottom: 1px solid var(--dark-border);
+    border-bottom: 1px solid var(--border-subtle);
     text-align: right;
-    letter-spacing: 0.3px;
   }
 
-  .orders-table thead th.center, .orders-table tbody td.center {
+  .orders-table thead th.center,
+  .orders-table tbody td.center {
     text-align: center;
   }
 
   .orders-table tbody td {
-    padding: 20px 22px;
+    padding: 20px 24px;
     vertical-align: middle;
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
     font-size: 0.92rem;
@@ -146,38 +216,37 @@
   }
 
   .order-row.is-open {
-    background: rgba(46, 90, 68, 0.18);
+    background: rgba(46, 90, 68, 0.15);
+    border-bottom-color: transparent;
   }
 
-  /* نشان شناسه */
   .order-id-badge {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: #cbd5e1;
-    padding: 5px 12px;
+    padding: 6px 14px;
     border-radius: 12px;
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: 0.86rem;
+    font-family: inherit;
   }
 
-  /* خلاصه آیتم‌ها */
   .item-chip {
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 10px;
-    padding: 4px 10px;
+    padding: 5px 12px;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.82rem;
-    margin: 2px 0;
+    gap: 8px;
+    font-size: 0.84rem;
   }
 
-  /* بج‌های مدرن وضعیت */
+  /* نشانگرهای وضعیت سفارش */
   .status-badge {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     padding: 6px 14px;
     border-radius: 30px;
     font-size: 0.8rem;
@@ -190,56 +259,57 @@
     border-radius: 50%;
   }
 
-  .st-pending   { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+  .st-pending   { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
   .st-pending .status-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
 
-  .st-confirmed { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+  .st-confirmed { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); }
   .st-confirmed .status-dot { background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
 
-  .st-preparing { background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+  .st-preparing { background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); }
   .st-preparing .status-dot { background: #c084fc; box-shadow: 0 0 8px #c084fc; }
 
-  .st-sent      { background: rgba(6, 182, 212, 0.12); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3); }
+  .st-sent      { background: rgba(6, 182, 212, 0.12); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.35); }
   .st-sent .status-dot { background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
 
-  .st-delivered { background: rgba(34, 197, 94, 0.12); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
+  .st-delivered { background: rgba(34, 197, 94, 0.12); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
   .st-delivered .status-dot { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
 
-  .st-canceled  { background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+  .st-canceled  { background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
   .st-canceled .status-dot { background: #f87171; box-shadow: 0 0 8px #f87171; }
 
-  /* بخش زمان‌ها در ستون وضعیت */
   .time-preview-tag {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(212, 175, 55, 0.08);
-    border: 1px solid rgba(212, 175, 55, 0.2);
-    color: var(--gold-light);
+    background: rgba(223, 183, 85, 0.08);
+    border: 1px solid var(--gold-border);
+    color: var(--gold-primary);
     border-radius: 8px;
-    padding: 4px 8px;
-    font-size: 0.74rem;
+    padding: 4px 10px;
+    font-size: 0.75rem;
     margin-top: 6px;
+    font-weight: 600;
   }
 
-  /* پنل کشویی بازشونده (Accordion) */
+  /* ردیف جزئیات سفارش (Accordion Box) */
   .order-details-row td {
     padding: 0 24px 24px 24px !important;
-    background: rgba(8, 14, 11, 0.5);
+    background: rgba(8, 14, 11, 0.6);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   .details-card-inner {
-    background: linear-gradient(135deg, rgba(20, 32, 26, 0.95) 0%, rgba(12, 19, 15, 0.98) 100%);
+    background: linear-gradient(135deg, rgba(20, 32, 26, 0.95) 0%, var(--card-inner) 100%);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 20px;
     padding: 24px;
     display: grid;
-    grid-template-columns: 1.2fr 1fr 1fr;
+    grid-template-columns: 1.25fr 1fr 1fr;
     gap: 24px;
-    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.4);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
   }
 
-  @media (max-width: 1100px) {
+  @media (max-width: 1050px) {
     .details-card-inner { grid-template-columns: 1fr; }
   }
 
@@ -266,11 +336,10 @@
     margin-bottom: 8px;
   }
 
-  /* فرم و دکمه‌ها */
   .custom-input {
-    background: rgba(8, 13, 10, 0.8);
+    background: rgba(8, 13, 10, 0.85);
     color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 12px;
     padding: 10px 14px;
     font-size: 0.88rem;
@@ -286,8 +355,8 @@
   }
 
   .btn-save-luxury {
-    background: linear-gradient(135deg, #2e5a44 0%, #1b382a 100%);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: linear-gradient(135deg, #2e5a44 0%, #173826 100%);
+    border: 1px solid rgba(74, 222, 128, 0.35);
     color: white;
     padding: 11px;
     border-radius: 12px;
@@ -296,16 +365,15 @@
     cursor: pointer;
     transition: all 0.2s;
     width: 100%;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
   }
 
   .btn-save-luxury:hover {
-    filter: brightness(1.2);
+    filter: brightness(1.15);
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(46, 90, 68, 0.4);
+    box-shadow: 0 6px 20px rgba(46, 90, 68, 0.45);
   }
 
-  /* دکمه لغو سفارش */
   .btn-cancel-luxury {
     background: rgba(239, 68, 68, 0.12);
     border: 1px solid rgba(239, 68, 68, 0.35);
@@ -339,7 +407,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: 0.3s;
+    transition: transform 0.3s ease, background 0.3s ease;
     color: #94a3b8;
   }
 
@@ -348,89 +416,163 @@
     background: rgba(74, 222, 128, 0.2);
     color: #4ade80;
   }
+
+  /* سیستم نوتیفیکیشن اختصاصی (Toast) */
+  #toast-container {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .lux-toast {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 26px;
+    border-radius: 18px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    direction: rtl;
+    color: #f3e5ab;
+    background: linear-gradient(135deg, rgba(18, 26, 22, 0.95) 0%, rgba(10, 16, 13, 0.98) 100%);
+    border: 1px solid var(--gold-border);
+    box-shadow: 0 15px 40px -10px rgba(0, 0, 0, 0.7), 0 0 25px rgba(223, 183, 85, 0.15);
+    backdrop-filter: blur(18px);
+    animation: toastIn 0.4s cubic-bezier(0.21, 1.02, 0.73, 1) forwards;
+  }
+
+  .lux-toast .toast-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    background: rgba(223, 183, 85, 0.15);
+    border: 1px solid var(--gold-border);
+  }
+
+  .lux-toast.success {
+    border-color: rgba(74, 222, 128, 0.45);
+    box-shadow: 0 15px 40px -10px rgba(0, 0, 0, 0.7), 0 0 25px rgba(74, 222, 128, 0.18);
+  }
+
+  .lux-toast.success .toast-icon {
+    background: rgba(74, 222, 128, 0.15);
+    border-color: rgba(74, 222, 128, 0.4);
+    color: #4ade80;
+  }
+
+  .lux-toast.new-order {
+    background: linear-gradient(135deg, rgba(46, 90, 68, 0.96) 0%, rgba(15, 23, 19, 0.98) 100%);
+    border-color: rgba(74, 222, 128, 0.6);
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-24px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .lux-toast.leaving {
+    animation: toastOut 0.35s ease-in forwards;
+  }
+
+  @keyframes toastOut {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to   { opacity: 0; transform: translateY(-20px) scale(0.95); }
+  }
 </style>
+
+<!-- کانتینر پیام‌های شناور -->
+<div id="toast-container"></div>
 
 <div class="orders-wrapper">
   <!-- هدر صفحه -->
   <div class="header-box">
     <h2>
-      <span style="font-size: 1.6rem;">📦</span> مدیریت و پیگیری سفارش‌ها
+      <span style="font-size: 1.6rem;">📦</span> مدیریت و پیگیری هوشمند سفارش‌ها
     </h2>
-    <div class="header-badge">
-      مجموع سفارش‌ها: {{ orders|length }}
+    <div class="header-actions">
+      <button type="button" id="soundToggleBtn" class="btn-sound-toggle" onclick="testOrderSound()">
+        <span>🔔</span> تست و فعال‌سازی صدا
+      </button>
+
+      <form action="{{ url_for('admin_clear_all_orders') }}" method="POST" onsubmit="return confirm('هشدار جدی: آیا مطمئن هستید؟ تمام سوابق سفارش‌ها پاک خواهند شد و قابل بازیابی نیستند!');" style="margin: 0;">
+        <button type="submit" class="btn-clear-history">
+          <span>🗑️</span> پاک‌سازی سابقه
+        </button>
+      </form>
+
+      <div class="header-badge">
+        کل سفارش‌ها: <span>{{ orders|length }}</span>
+      </div>
     </div>
   </div>
 
-  <!-- نوار تب‌ها و فیلترها -->
+  <!-- تب‌های فیلتر وضعیت -->
   <div class="filter-pills">
-    <a href="{{ url_for('admin_orders') }}" class="pill-link {% if not status %}active{% endif %}">
-      📋 همه سفارش‌ها
-    </a>
-    <a href="{{ url_for('admin_orders', status='pending') }}" class="pill-link {% if status == 'pending' %}active{% endif %}">
-      🟡 در انتظار تایید
-    </a>
-    <a href="{{ url_for('admin_orders', status='confirmed') }}" class="pill-link {% if status == 'confirmed' %}active{% endif %}">
-      🔵 تایید شده
-    </a>
-    <a href="{{ url_for('admin_orders', status='preparing') }}" class="pill-link {% if status == 'preparing' %}active{% endif %}">
-      👨‍🍳 در حال آماده‌سازی
-    </a>
-    <a href="{{ url_for('admin_orders', status='sent') }}" class="pill-link {% if status == 'sent' %}active{% endif %}">
-      🛵 ارسال شده
-    </a>
-    <a href="{{ url_for('admin_orders', status='delivered') }}" class="pill-link {% if status == 'delivered' %}active{% endif %}">
-      🟢 تحویل داده شده
-    </a>
-    <a href="{{ url_for('admin_orders', status='canceled') }}" class="pill-link {% if status == 'canceled' %}active{% endif %}">
-      🔴 لغو شده
-    </a>
+    <a href="{{ url_for('admin_orders') }}" class="pill-link {% if not status %}active{% endif %}">📋 همه سفارش‌ها</a>
+    <a href="{{ url_for('admin_orders', status='pending') }}" class="pill-link {% if status == 'pending' %}active{% endif %}">🟡 در انتظار تایید</a>
+    <a href="{{ url_for('admin_orders', status='confirmed') }}" class="pill-link {% if status == 'confirmed' %}active{% endif %}">🔵 تایید شده</a>
+    <a href="{{ url_for('admin_orders', status='preparing') }}" class="pill-link {% if status == 'preparing' %}active{% endif %}">👨‍🍳 در حال آماده‌سازی</a>
+    <a href="{{ url_for('admin_orders', status='sent') }}" class="pill-link {% if status == 'sent' %}active{% endif %}">🛵 ارسال شده</a>
+    <a href="{{ url_for('admin_orders', status='delivered') }}" class="pill-link {% if status == 'delivered' %}active{% endif %}">🟢 تحویل داده شده</a>
+    <a href="{{ url_for('admin_orders', status='canceled') }}" class="pill-link {% if status == 'canceled' %}active{% endif %}">🔴 لغو شده</a>
   </div>
 
-  <!-- جدول سفارش‌ها -->
+  <!-- جدول سفارشات -->
   <div class="table-card">
     <div style="overflow-x: auto;">
       <table class="orders-table">
         <thead>
           <tr>
-            <th class="center" style="width: 90px;">شناسه</th>
+            <th class="center" style="width: 85px;">شناسه</th>
             <th>مشخصات مشتری</th>
-            <th>خلاصه اقلام</th>
-            <th class="center">مبلغ سفارش</th>
-            <th class="center">وضعیت و زمان‌ها</th>
+            <th>اقلام سفارش</th>
+            <th class="center">مبلغ کل</th>
+            <th class="center">وضعیت فعلی</th>
             <th class="center" style="width: 60px;"></th>
           </tr>
         </thead>
         <tbody>
           {% for order in orders %}
-          <!-- سطر سفارش -->
           <tr class="order-row" onclick="toggleDetails('details-{{ order.id }}', this)">
             <td class="center">
               <span class="order-id-badge">#{{ order.id }}</span>
             </td>
 
             <td>
-              <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">{{ order.customer_name }}</div>
-              <div style="color: #94a3b8; font-size: 0.82rem; direction: ltr; text-align: right; margin-top: 2px;">
+              <div style="font-weight: 700; color: #ffffff; font-size: 0.96rem;">{{ order.customer_name }}</div>
+              <div style="color: #94a3b8; font-size: 0.82rem; direction: ltr; text-align: right; margin-top: 3px;">
                 📞 {{ order.customer_phone }}
               </div>
             </td>
 
             <td>
-              <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div style="display: flex; flex-direction: column; gap: 5px;">
                 {% for item in order.items[:2] %}
                   <div class="item-chip">
                     <span style="color: #f1f5f9; font-weight: 600;">{{ item.product_name }}</span>
-                    <span style="color: #fbbf24; font-weight: 800;">× {{ item.qty }}</span>
+                    <span style="color: var(--gold-primary); font-weight: 800;">× {{ item.qty }}</span>
                   </div>
                 {% endfor %}
                 {% if order.items|length > 2 %}
-                  <span style="font-size: 0.76rem; color: #64748b;">+ {{ order.items|length - 2 }} مورد دیگر...</span>
+                  <span style="font-size: 0.76rem; color: #64748b; padding-right: 4px;">
+                    + {{ order.items|length - 2 }} قلم دیگر...
+                  </span>
                 {% endif %}
               </div>
             </td>
 
             <td class="center">
-              <span style="font-weight: 800; color: #facc15; font-size: 1.1rem;">
+              <span style="font-weight: 800; color: var(--gold-primary); font-size: 1.12rem;">
                 {{ "{:,.0f}".format(order.total_price) }}
               </span>
               <span style="font-size: 0.72rem; color: #94a3b8; display: block; margin-top: 2px;">تومان</span>
@@ -470,21 +612,19 @@
             </td>
           </tr>
 
-          <!-- بخش کشویی جزئیات -->
+          <!-- ردیف مخفی جزئیات -->
           <tr id="details-{{ order.id }}" class="order-details-row" style="display: none;">
             <td colspan="6">
               <div class="details-card-inner">
-                <!-- ستون ۱: لیست آیتم‌ها -->
+                <!-- بخش فاکتور اقلام -->
                 <div>
-                  <div class="section-head">
-                    <span>🧾</span> ریز اقلام سفارش
-                  </div>
-                  <div style="max-height: 200px; overflow-y: auto; padding-left: 4px;">
+                  <div class="section-head"><span>🧾</span> ریز فاکتور سفارش</div>
+                  <div style="max-height: 220px; overflow-y: auto; padding-left: 4px;">
                     {% for item in order.items %}
                     <div class="item-list-row">
                       <div>
-                        <span style="font-weight: 700; color: #fff;">{{ item.product_name }}</span>
-                        <span style="color: #fbbf24; margin: 0 6px; font-weight: 800;">× {{ item.qty }}</span>
+                        <span style="font-weight: 700; color: #ffffff;">{{ item.product_name }}</span>
+                        <span style="color: var(--gold-primary); margin: 0 6px; font-weight: 800;">× {{ item.qty }}</span>
                       </div>
                       <div style="color: #94a3b8; font-size: 0.85rem;">
                         {{ "{:,.0f}".format(item.unit_price * item.qty) }} تومان
@@ -494,50 +634,41 @@
                   </div>
                 </div>
 
-                <!-- ستون ۲: اطلاعات تحویل و آدرس -->
+                <!-- مشخصات آدرس و یادداشت -->
                 <div>
-                  <div class="section-head">
-                    <span>📍</span> مشخصات ارسال و یادداشت
-                  </div>
+                  <div class="section-head"><span>📍</span> مشخصات تحویل و سفارش</div>
                   <div style="font-size: 0.88rem; color: #cbd5e1; line-height: 1.8;">
-                    <div><b>نوع سفارش:</b> {{ 'بیرون‌بر / ارسال پیک' if order.order_type == 'delivery' else order.order_type }}</div>
-                    <div style="margin-top: 6px;"><b>آدرس:</b> {{ order.address or 'ثبت نشده' }}</div>
+                    <div><b>روش سفارش:</b> {{ 'بیرون‌بر / ارسال پیک رستوران' if order.order_type == 'delivery' else 'حضوری / سالن' }}</div>
+                    <div style="margin-top: 6px;"><b>آدرس ثبت شده:</b> {{ order.address or 'ثبت نشده' }}</div>
                     {% if order.notes %}
-                    <div style="margin-top: 6px; background: rgba(255,255,255,0.03); padding: 8px; border-radius: 8px;">
-                      <b>یادداشت کاربر:</b> {{ order.notes }}
+                    <div style="margin-top: 8px; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 10px; border: 1px dashed rgba(255,255,255,0.1);">
+                      <b style="color: var(--gold-primary);">یادداشت مشتری:</b> {{ order.notes }}
                     </div>
                     {% endif %}
                   </div>
                 </div>
 
-                <!-- ستون ۳: فرم تنظیم زمان‌ها، وضعیت و عملیات -->
+                <!-- کنترل زمان و وضعیت سفارش -->
                 <div>
-                  <div class="section-head">
-                    <span>⚙️</span> مدیریت و عملیات سفارش
-                  </div>
-
-                  <!-- فرم زمان آماده‌سازی و تایید -->
+                  <div class="section-head"><span>⚙️</span> تنظیم زمان و تایید</div>
                   <form action="{{ url_for('admin_order_set_times', order_id=order.id) }}" method="POST" onclick="event.stopPropagation();">
                     <div style="display: flex; gap: 10px; margin-bottom: 12px;">
                       <div style="flex: 1;">
-                        <label style="font-size: 0.78rem; color: #94a3b8; display: block; margin-bottom: 4px;">آماده‌سازی (دقیقه):</label>
-                        <input type="number" name="prep_minutes" class="custom-input" placeholder="20" value="{{ order.prep_minutes or '' }}">
+                        <label style="font-size: 0.78rem; color: #94a3b8; display: block; margin-bottom: 5px;">آماده‌سازی (دقیقه):</label>
+                        <input type="number" name="prep_minutes" class="custom-input" placeholder="مثلاً ۲۰" value="{{ order.prep_minutes or '' }}">
                       </div>
                       <div style="flex: 1;">
-                        <label style="font-size: 0.78rem; color: #94a3b8; display: block; margin-bottom: 4px;">ارسال (دقیقه):</label>
-                        <input type="number" name="delivery_minutes" class="custom-input" placeholder="30" value="{{ order.delivery_minutes or '' }}">
+                        <label style="font-size: 0.78rem; color: #94a3b8; display: block; margin-bottom: 5px;">ارسال (دقیقه):</label>
+                        <input type="number" name="delivery_minutes" class="custom-input" placeholder="مثلاً ۳۰" value="{{ order.delivery_minutes or '' }}">
                       </div>
                     </div>
-                    <button type="submit" class="btn-save-luxury">
-                      💾 ثبت زمان و شروع آماده‌سازی
-                    </button>
+                    <button type="submit" class="btn-save-luxury">💾 ثبت زمان و تغییر به در حال آماده‌سازی</button>
                   </form>
 
-                  <!-- فرم و دکمه لغو سفارش -->
                   {% if order.status != 'canceled' %}
                   <form action="{{ url_for('admin_order_cancel', order_id=order.id) }}" method="POST" onsubmit="return confirm('آیا از لغو این سفارش اطمینان دارید؟');" onclick="event.stopPropagation();">
                     <button type="submit" class="btn-cancel-luxury">
-                      <span>⛔</span> لغو و رد سفارش
+                      <span>⛔</span> لغو و ابطال این سفارش
                     </button>
                   </form>
                   {% endif %}
@@ -547,9 +678,9 @@
           </tr>
           {% else %}
           <tr>
-            <td colspan="6" style="text-align: center; padding: 70px 20px; color: #64748b;">
-              <div style="font-size: 2.8rem; margin-bottom: 12px;">📭</div>
-              <div style="font-size: 1rem; font-weight: 600;">هیچ سفارشی در این بخش یافت نشد.</div>
+            <td colspan="6" style="text-align: center; padding: 75px 20px; color: #64748b;">
+              <div style="font-size: 3rem; margin-bottom: 12px;">🍽️</div>
+              <div style="font-size: 1.05rem; font-weight: 700; color: #94a3b8;">هیچ سفارشی در این وضعیت موجود نیست.</div>
             </td>
           </tr>
           {% endfor %}
@@ -560,19 +691,124 @@
 </div>
 
 <script>
+  // ۱. باز و بسته کردن کشویی جزئیات فاکتور
   function toggleDetails(rowId, triggerRow) {
     const detailsRow = document.getElementById(rowId);
+    const isOpen = detailsRow.style.display === 'table-row';
 
-    if (detailsRow.style.display === 'none' || detailsRow.style.display === '') {
-      document.querySelectorAll('.order-details-row').forEach(row => row.style.display = 'none');
-      document.querySelectorAll('.order-row').forEach(row => row.classList.remove('is-open'));
+    // بستن بقیه کشوها
+    document.querySelectorAll('.order-details-row').forEach(row => row.style.display = 'none');
+    document.querySelectorAll('.order-row').forEach(row => row.classList.remove('is-open'));
 
+    if (!isOpen) {
       detailsRow.style.display = 'table-row';
       triggerRow.classList.add('is-open');
-    } else {
-      detailsRow.style.display = 'none';
-      triggerRow.classList.remove('is-open');
     }
   }
+
+  // ۲. نمایش نوتیفیکیشن لوکس (Toast)
+  function showLuxToast(message, icon, type = 'gold', duration = 3200) {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'lux-toast ' + type;
+    toast.innerHTML = `
+      <div class="toast-icon">${icon}</div>
+      <span>${message}</span>
+    `;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.classList.add('leaving');
+      setTimeout(() => toast.remove(), 350);
+    }, duration);
+  }
+
+  // ۳. مدیریت موتور صوت با رفع محدودیت مرورگرها
+  let luxuryAudioCtx = null;
+
+  function getAudioCtx() {
+    if (!luxuryAudioCtx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) luxuryAudioCtx = new AudioCtx();
+    }
+    if (luxuryAudioCtx && luxuryAudioCtx.state === 'suspended') {
+      luxuryAudioCtx.resume();
+    }
+    return luxuryAudioCtx;
+  }
+
+  window.addEventListener('click', () => { getAudioCtx(); }, { once: false });
+
+  // ملودی اختصاصی و گوش‌نواز زیتون
+  function playLuxuryOrderChime() {
+    try {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      function playTone(freq, start, duration, gainVal = 0.3) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, start);
+
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(gainVal, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(start);
+        osc.stop(start + duration + 0.05);
+      }
+
+      const now = ctx.currentTime;
+      playTone(523.25, now, 0.35, 0.25);        // C5
+      playTone(659.25, now + 0.14, 0.40, 0.3);  // E5
+      playTone(783.99, now + 0.28, 0.50, 0.35); // G5
+      playTone(1046.50, now + 0.45, 0.9, 0.4);  // C6
+    } catch (e) {
+      console.warn('Audio alert error:', e);
+    }
+  }
+
+  function testOrderSound() {
+    getAudioCtx();
+    playLuxuryOrderChime();
+
+    const btn = document.getElementById('soundToggleBtn');
+    btn.classList.add('active');
+    btn.innerHTML = '<span>🔔</span> هشدار صوتی فعال است';
+    showLuxToast('سیستم هشدار صوتی زیتون فعال شد', '🔔', 'success', 2800);
+  }
+
+  // ۴. پولینگ خودکار برای دریافت فوری سفارشات جدید
+  const initialLatestId = {{ orders[0].id if orders else 0 }};
+  let isPolling = false;
+
+  setInterval(async () => {
+    if (isPolling) return;
+    isPolling = true;
+
+    try {
+      const res = await fetch('/api/admin/orders/latest-id');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.latest_id && Number(data.latest_id) > Number(initialLatestId)) {
+          playLuxuryOrderChime();
+          showLuxToast('سفارش جدید دریافت شد! در حال بارگذاری مجدد لیست...', '🍽️', 'new-order', 2500);
+
+          setTimeout(() => {
+            window.location.reload();
+          }, 1800);
+        }
+      }
+    } catch (err) {
+      // ادامه پولینگ در دور بعد بدون اختلال
+    } finally {
+      isPolling = false;
+    }
+  }, 6000);
 </script>
 {% endblock %}
