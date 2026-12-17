@@ -2,553 +2,813 @@
 
 {% block content %}
 <style>
-  .orders-page {
-    --gold: #dfb755;
-    --muted: #a4b2bf;
-    --line: rgba(255,255,255,.12);
+  :root {
+    --gold-primary: #dfb755;
+    --gold-hover: #f3ce72;
+    --gold-dim: rgba(223, 183, 85, 0.15);
+    --gold-border: rgba(223, 183, 85, 0.35);
+    --bg-dark: #0d180e;
+    --card-surface: rgba(18, 28, 22, 0.82);
+    --card-inner: rgba(13, 21, 16, 0.95);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+  }
+
+  .orders-wrapper {
+    padding: 24px 28px 40px;
     direction: rtl;
     color: #f1f5f9;
-    padding: 24px;
+    font-family: inherit;
+    animation: fadeInPage 0.4s ease-out;
   }
 
-  .orders-header, .orders-panel {
-    background: #142019;
-    border: 1px solid var(--line);
-    border-radius: 22px;
+  @keyframes fadeInPage {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
-  .orders-header {
+  /* هدر لوکس بالای صفحه */
+  .header-box {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 16px;
-    padding: 20px;
-    margin-bottom: 18px;
+    margin-bottom: 24px;
+    padding: 22px 28px;
+    background: radial-gradient(circle at 100% 0%, rgba(46, 80, 60, 0.35) 0%, rgba(13, 24, 14, 0.92) 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: 24px;
+    box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(18px);
   }
 
-  .orders-header h2 { margin: 0; font-size: 1.35rem; }
-  .orders-actions, .orders-filters {
+  .header-box h2 {
+    font-size: 1.45rem;
+    font-weight: 800;
+    margin: 0;
+    color: #ffffff;
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
+    letter-spacing: -0.5px;
   }
-  .orders-actions form { margin: 0; }
-  .orders-filters { margin-bottom: 18px; }
 
-  .orders-btn, .orders-filter, .orders-count {
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* دکمه‌های کنترلی هدر */
+  .btn-sound-toggle {
+    background: var(--gold-dim);
+    color: var(--gold-primary);
+    border: 1px solid var(--gold-border);
+    padding: 9px 18px;
+    border-radius: 50px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 14px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: rgba(255,255,255,.05);
-    color: #e2e8f0;
-    font: inherit;
-    font-size: .875rem;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  .orders-btn { cursor: pointer; }
-  .orders-filter { text-decoration: none; }
-  .orders-btn:focus-visible, .orders-filter:focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 3px;
+  .btn-sound-toggle:hover {
+    background: rgba(223, 183, 85, 0.25);
+    border-color: var(--gold-primary);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(223, 183, 85, 0.2);
   }
-  .orders-filter.active, .orders-save {
-    background: #24513a;
-    border-color: #387653;
-  }
-  .orders-danger { background: #572426; color: #fecaca; }
 
-  .orders-voice-control {
+  .btn-sound-toggle.active {
+    background: rgba(74, 222, 128, 0.15);
+    color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.4);
+  }
+
+  .header-badge {
+    background: rgba(255, 255, 255, 0.04);
+    color: #cbd5e1;
+    border: 1px solid var(--border-subtle);
+    padding: 9px 18px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .header-badge span {
+    color: var(--gold-primary);
+    font-weight: 800;
+    margin-right: 4px;
+  }
+
+  .btn-clear-history {
+    background: linear-gradient(135deg, rgba(185, 28, 28, 0.75) 0%, rgba(127, 29, 29, 0.85) 100%);
+    color: #fee2e2;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    padding: 9px 18px;
+    border-radius: 50px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.25s ease;
+  }
+
+  .btn-clear-history:hover {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.95) 0%, rgba(153, 27, 27, 0.95) 100%);
+    color: #ffffff;
+    border-color: rgba(248, 113, 113, 0.7);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+  }
+
+  /* نوار فیلتر سفارش‌ها */
+  .filter-pills {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
   }
-  .orders-voice-toggle { border-radius: 999px; color: var(--gold); }
-  .orders-voice-toggle[aria-checked="true"] { color: #86efac; }
-  .orders-voice-track {
-    display: inline-block;
-    width: 36px;
-    height: 20px;
-    border-radius: 999px;
-    background: #475569;
-    position: relative;
-  }
-  .orders-voice-track::after {
-    content: "";
-    width: 14px;
-    height: 14px;
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    border-radius: 50%;
-    background: #fff;
-    transition: transform .2s;
-  }
-  .orders-voice-toggle[aria-checked="true"] .orders-voice-track {
-    background: #23884b;
-  }
-  .orders-voice-toggle[aria-checked="true"] .orders-voice-track::after {
-    transform: translateX(16px);
-  }
-  #orderVoiceStatus { color: #f3d98f; max-width: 300px; }
-  #orderVoiceStatus:empty { display: none; }
 
-  .orders-panel { overflow-x: auto; }
-  .orders-table { width: 100%; min-width: 690px; border-collapse: collapse; }
-  .orders-table th, .orders-table td {
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--line);
-    text-align: right;
-    vertical-align: middle;
-  }
-  .orders-table th { color: var(--muted); background: #101914; }
-  .orders-table .center { text-align: center; }
-  .order-row { cursor: pointer; }
-  .order-row:hover, .order-row.is-open { background: rgba(74,222,128,.07); }
-  .order-row.is-open .orders-chevron { transform: rotate(180deg); }
-  .order-details-row[hidden], #ordersToast[hidden] { display: none; }
-
-  .orders-muted { color: var(--muted); font-size: .84rem; }
-  .orders-gold { color: var(--gold); }
-  .orders-chip, .orders-status {
-    display: inline-block;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 4px 8px;
-  }
-  .orders-status { border-color: currentColor; white-space: nowrap; }
-  .st-pending { color: #fbbf24; }
-  .st-confirmed { color: #60a5fa; }
-  .st-preparing { color: #c084fc; }
-  .st-sent { color: #22d3ee; }
-  .st-delivered { color: #4ade80; }
-  .st-canceled { color: #f87171; }
-  .orders-items { display: grid; justify-items: start; gap: 5px; }
-
-  .orders-details {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr 1fr;
-    gap: 20px;
-    padding: 18px;
-    background: #101a14;
-    border: 1px solid var(--line);
+  .pill-link {
+    text-decoration: none;
+    padding: 10px 20px;
     border-radius: 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border-subtle);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
   }
-  .orders-details h3 { margin: 0 0 10px; font-size: .95rem; color: var(--gold); }
-  .orders-details p { margin: 6px 0; }
-  .orders-item-line {
+
+  .pill-link:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.07);
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  .pill-link.active {
+    background: linear-gradient(135deg, rgba(46, 90, 68, 0.9) 0%, rgba(23, 50, 36, 0.9) 100%);
+    color: #ffffff;
+    border-color: rgba(74, 222, 128, 0.45);
+    box-shadow: 0 4px 20px rgba(46, 90, 68, 0.45);
+    font-weight: 700;
+  }
+
+  /* کارت و جدول اصلی */
+  .table-card {
+    background: var(--card-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(20px);
+  }
+
+  .orders-table {
+    width: 100%;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: #e2e8f0;
+  }
+
+  .orders-table thead th {
+    background: rgba(10, 16, 13, 0.7);
+    padding: 18px 24px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #94a3b8;
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: right;
+  }
+
+  .orders-table thead th.center,
+  .orders-table tbody td.center {
+    text-align: center;
+  }
+
+  .orders-table tbody td {
+    padding: 20px 24px;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    font-size: 0.92rem;
+  }
+
+  .order-row {
+    cursor: pointer;
+    transition: background 0.25s, transform 0.2s;
+  }
+
+  .order-row:hover {
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  .order-row.is-open {
+    background: rgba(46, 90, 68, 0.15);
+    border-bottom-color: transparent;
+  }
+
+  .order-id-badge {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+    padding: 6px 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    font-family: inherit;
+  }
+
+  .item-chip {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    padding: 5px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+  }
+
+  /* نشانگرهای وضعیت سفارش */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+
+  .st-pending   { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+  .st-pending .status-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+
+  .st-confirmed { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); }
+  .st-confirmed .status-dot { background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
+
+  .st-preparing { background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); }
+  .st-preparing .status-dot { background: #c084fc; box-shadow: 0 0 8px #c084fc; }
+
+  .st-sent      { background: rgba(6, 182, 212, 0.12); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.35); }
+  .st-sent .status-dot { background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
+
+  .st-delivered { background: rgba(34, 197, 94, 0.12); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+  .st-delivered .status-dot { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+
+  .st-canceled  { background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+  .st-canceled .status-dot { background: #f87171; box-shadow: 0 0 8px #f87171; }
+
+  .time-preview-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(223, 183, 85, 0.08);
+    border: 1px solid var(--gold-border);
+    color: var(--gold-primary);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  /* ردیف جزئیات سفارش (Accordion Box) */
+  .order-details-row td {
+    padding: 0 24px 24px 24px !important;
+    background: rgba(8, 14, 11, 0.6);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .details-card-inner {
+    background: linear-gradient(135deg, rgba(20, 32, 26, 0.95) 0%, var(--card-inner) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr;
+    gap: 24px;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
+  }
+
+  @media (max-width: 1050px) {
+    .details-card-inner { grid-template-columns: 1fr; }
+  }
+
+  .section-head {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--gold-primary);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding-bottom: 8px;
+  }
+
+  .item-list-row {
     display: flex;
     justify-content: space-between;
-    gap: 10px;
-    border-bottom: 1px solid var(--line);
-    padding: 6px 0;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
   }
-  .orders-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .orders-fields input {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    margin: 5px 0 10px;
-    padding: 8px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    color: #fff;
-    background: #0b140e;
-    font: inherit;
-  }
-  .orders-details .orders-danger { margin-top: 8px; }
 
-  #ordersToast {
+  .custom-input {
+    background: rgba(8, 13, 10, 0.85);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    width: 100%;
+    outline: none;
+    transition: 0.2s;
+    box-sizing: border-box;
+  }
+
+  .custom-input:focus {
+    border-color: #4ade80;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.15);
+  }
+
+  .btn-save-luxury {
+    background: linear-gradient(135deg, #2e5a44 0%, #173826 100%);
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    color: white;
+    padding: 11px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  }
+
+  .btn-save-luxury:hover {
+    filter: brightness(1.15);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(46, 90, 68, 0.45);
+  }
+
+  .btn-cancel-luxury {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+    padding: 10px;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-cancel-luxury:hover {
+    background: rgba(239, 68, 68, 0.25);
+    color: #fee2e2;
+    border-color: rgba(239, 68, 68, 0.6);
+    transform: translateY(-2px);
+  }
+
+  .chevron-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.04);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease, background 0.3s ease;
+    color: #94a3b8;
+  }
+
+  .order-row.is-open .chevron-btn {
+    transform: rotate(180deg);
+    background: rgba(74, 222, 128, 0.2);
+    color: #4ade80;
+  }
+
+  /* سیستم نوتیفیکیشن اختصاصی (Toast) */
+  #toast-container {
     position: fixed;
-    z-index: 99999;
     top: 24px;
     left: 50%;
     transform: translateX(-50%);
-    width: max-content;
-    max-width: calc(100vw - 32px);
-    box-sizing: border-box;
-    padding: 12px 18px;
-    border: 1px solid #4ade80;
-    border-radius: 14px;
-    background: #183d2b;
-    color: #ecfdf5;
-    text-align: center;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
   }
-  #ordersReload { margin-inline-start: 8px; }
-  #ordersReload[hidden] { display: none; }
 
-  @media (max-width: 850px) {
-    .orders-page { padding: 12px; }
-    .orders-details { grid-template-columns: 1fr; }
+  .lux-toast {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 26px;
+    border-radius: 18px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    direction: rtl;
+    color: #f3e5ab;
+    background: linear-gradient(135deg, rgba(18, 26, 22, 0.95) 0%, rgba(10, 16, 13, 0.98) 100%);
+    border: 1px solid var(--gold-border);
+    box-shadow: 0 15px 40px -10px rgba(0, 0, 0, 0.7), 0 0 25px rgba(223, 183, 85, 0.15);
+    backdrop-filter: blur(18px);
+    animation: toastIn 0.4s cubic-bezier(0.21, 1.02, 0.73, 1) forwards;
+  }
+
+  .lux-toast .toast-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    background: rgba(223, 183, 85, 0.15);
+    border: 1px solid var(--gold-border);
+  }
+
+  .lux-toast.success {
+    border-color: rgba(74, 222, 128, 0.45);
+    box-shadow: 0 15px 40px -10px rgba(0, 0, 0, 0.7), 0 0 25px rgba(74, 222, 128, 0.18);
+  }
+
+  .lux-toast.success .toast-icon {
+    background: rgba(74, 222, 128, 0.15);
+    border-color: rgba(74, 222, 128, 0.4);
+    color: #4ade80;
+  }
+
+  .lux-toast.new-order {
+    background: linear-gradient(135deg, rgba(46, 90, 68, 0.96) 0%, rgba(15, 23, 19, 0.98) 100%);
+    border-color: rgba(74, 222, 128, 0.6);
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-24px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .lux-toast.leaving {
+    animation: toastOut 0.35s ease-in forwards;
+  }
+
+  @keyframes toastOut {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to   { opacity: 0; transform: translateY(-20px) scale(0.95); }
   }
 </style>
 
-{% set status_names = {
-  'pending': 'در انتظار تأیید',
-  'confirmed': 'تأیید شده',
-  'preparing': 'در حال آماده‌سازی',
-  'sent': 'ارسال شده',
-  'delivered': 'تحویل داده شده',
-  'canceled': 'لغو شده'
-} %}
+<!-- کانتینر پیام‌های شناور -->
+<div id="toast-container"></div>
 
-<div class="orders-page">
-  <div id="ordersToast" hidden>
-    <span id="ordersToastText" role="status"></span>
-    <button id="ordersReload" type="button" class="orders-btn" hidden>به‌روزرسانی لیست</button>
-  </div>
+<div class="orders-wrapper">
+  <!-- هدر صفحه -->
+  <div class="header-box">
+    <h2>
+      <span style="font-size: 1.6rem;">📦</span> مدیریت و پیگیری هوشمند سفارش‌ها
+    </h2>
+    <div class="header-actions">
+      <button type="button" id="soundToggleBtn" class="btn-sound-toggle" onclick="testOrderSound()">
+        <span>🔔</span> تست و فعال‌سازی صدا
+      </button>
 
-  <header class="orders-header">
-    <h2>📦 مدیریت و پیگیری سفارش‌ها</h2>
-
-    <div class="orders-actions">
-      <div class="orders-voice-control">
-        <button type="button" id="soundToggleBtn"
-                class="orders-btn orders-voice-toggle"
-                role="switch" aria-checked="false"
-                aria-describedby="orderVoiceStatus">
-          <span class="orders-voice-track" aria-hidden="true"></span>
-          <span>🔊 هشدار گفتاری سفارش</span>
+      <form action="{{ url_for('admin_clear_all_orders') }}" method="POST" onsubmit="return confirm('هشدار جدی: آیا مطمئن هستید؟ تمام سوابق سفارش‌ها پاک خواهند شد و قابل بازیابی نیستند!');" style="margin: 0;">
+        <button type="submit" class="btn-clear-history">
+          <span>🗑️</span> پاک‌سازی سابقه
         </button>
-        <small id="orderVoiceStatus" role="status"></small>
-        <audio id="orderVoice" preload="auto"
-               src="{{ url_for('static', filename='audio/new-order-alert.wav') }}"></audio>
-      </div>
-
-      <form action="{{ url_for('admin_clear_all_orders') }}" method="POST"
-            onsubmit="return confirm('تمام سوابق سفارش‌ها پاک می‌شوند. ادامه می‌دهید؟');">
-        <button type="submit" class="orders-btn orders-danger">🗑️ پاک‌سازی سابقه</button>
       </form>
 
-      <div class="orders-count">
-        تعداد سفارش‌های این نما: <strong class="orders-gold">{{ orders|length }}</strong>
+      <div class="header-badge">
+        کل سفارش‌ها: <span>{{ orders|length }}</span>
       </div>
     </div>
-  </header>
+  </div>
 
-  <nav class="orders-filters" aria-label="فیلتر سفارش‌ها">
-    <a href="{{ url_for('admin_orders') }}"
-       class="orders-filter{% if not status %} active{% endif %}">📋 همه سفارش‌ها</a>
-    {% for key, label in status_names.items() %}
-      <a href="{{ url_for('admin_orders', status=key) }}"
-         class="orders-filter{% if status == key %} active{% endif %}">{{ label }}</a>
-    {% endfor %}
-  </nav>
+  <!-- تب‌های فیلتر وضعیت -->
+  <div class="filter-pills">
+    <a href="{{ url_for('admin_orders') }}" class="pill-link {% if not status %}active{% endif %}">📋 همه سفارش‌ها</a>
+    <a href="{{ url_for('admin_orders', status='pending') }}" class="pill-link {% if status == 'pending' %}active{% endif %}">🟡 در انتظار تایید</a>
+    <a href="{{ url_for('admin_orders', status='confirmed') }}" class="pill-link {% if status == 'confirmed' %}active{% endif %}">🔵 تایید شده</a>
+    <a href="{{ url_for('admin_orders', status='preparing') }}" class="pill-link {% if status == 'preparing' %}active{% endif %}">👨‍🍳 در حال آماده‌سازی</a>
+    <a href="{{ url_for('admin_orders', status='sent') }}" class="pill-link {% if status == 'sent' %}active{% endif %}">🛵 ارسال شده</a>
+    <a href="{{ url_for('admin_orders', status='delivered') }}" class="pill-link {% if status == 'delivered' %}active{% endif %}">🟢 تحویل داده شده</a>
+    <a href="{{ url_for('admin_orders', status='canceled') }}" class="pill-link {% if status == 'canceled' %}active{% endif %}">🔴 لغو شده</a>
+  </div>
 
-  <div class="orders-panel">
-    <table class="orders-table">
-      <thead>
-        <tr>
-          <th scope="col" class="center">شناسه</th>
-          <th scope="col">مشخصات مشتری</th>
-          <th scope="col">اقلام سفارش</th>
-          <th scope="col" class="center">مبلغ کل</th>
-          <th scope="col" class="center">وضعیت فعلی</th>
-          <th scope="col" class="center">جزئیات</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for order in orders %}
-          <tr class="order-row">
-            <td class="center"><strong>#{{ order.id }}</strong></td>
-            <td>
-              <strong>{{ order.customer_name }}</strong>
-              <div class="orders-muted">📞 <bdi>{{ order.customer_phone }}</bdi></div>
+  <!-- جدول سفارشات -->
+  <div class="table-card">
+    <div style="overflow-x: auto;">
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th class="center" style="width: 85px;">شناسه</th>
+            <th>مشخصات مشتری</th>
+            <th>اقلام سفارش</th>
+            <th class="center">مبلغ کل</th>
+            <th class="center">وضعیت فعلی</th>
+            <th class="center" style="width: 60px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr class="order-row" onclick="toggleDetails('details-{{ order.id }}', this)">
+            <td class="center">
+              <span class="order-id-badge">#{{ order.id }}</span>
             </td>
+
             <td>
-              <div class="orders-items">
+              <div style="font-weight: 700; color: #ffffff; font-size: 0.96rem;">{{ order.customer_name }}</div>
+              <div style="color: #94a3b8; font-size: 0.82rem; direction: ltr; text-align: right; margin-top: 3px;">
+                📞 {{ order.customer_phone }}
+              </div>
+            </td>
+
+            <td>
+              <div style="display: flex; flex-direction: column; gap: 5px;">
                 {% for item in order.items[:2] %}
-                  <span class="orders-chip">
-                    {{ item.product_name }} <strong class="orders-gold">× {{ item.qty }}</strong>
-                  </span>
+                  <div class="item-chip">
+                    <span style="color: #f1f5f9; font-weight: 600;">{{ item.product_name }}</span>
+                    <span style="color: var(--gold-primary); font-weight: 800;">× {{ item.qty }}</span>
+                  </div>
                 {% endfor %}
                 {% if order.items|length > 2 %}
-                  <span class="orders-muted">{{ order.items|length - 2 }} قلم دیگر</span>
+                  <span style="font-size: 0.76rem; color: #64748b; padding-right: 4px;">
+                    + {{ order.items|length - 2 }} قلم دیگر...
+                  </span>
                 {% endif %}
               </div>
             </td>
+
             <td class="center">
-              <strong class="orders-gold">{{ "{:,.0f}".format(order.total_price) }}</strong>
-              <span class="orders-muted">تومان</span>
-            </td>
-            <td class="center">
-              <span class="orders-status st-{{ order.status }}">
-                {{ status_names.get(order.status, order.status) }}
+              <span style="font-weight: 800; color: var(--gold-primary); font-size: 1.12rem;">
+                {{ "{:,.0f}".format(order.total_price) }}
               </span>
+              <span style="font-size: 0.72rem; color: #94a3b8; display: block; margin-top: 2px;">تومان</span>
+            </td>
+
+            <td class="center">
+              <div>
+                <span class="status-badge
+                  {% if order.status == 'pending' %}st-pending
+                  {% elif order.status == 'confirmed' %}st-confirmed
+                  {% elif order.status == 'preparing' %}st-preparing
+                  {% elif order.status == 'sent' %}st-sent
+                  {% elif order.status == 'delivered' %}st-delivered
+                  {% elif order.status == 'canceled' %}st-canceled
+                  {% endif %}">
+                  <span class="status-dot"></span>
+                  {% if order.status == 'pending' %}در انتظار تایید
+                  {% elif order.status == 'confirmed' %}تایید شده
+                  {% elif order.status == 'preparing' %}در حال آماده‌سازی
+                  {% elif order.status == 'sent' %}ارسال شده
+                  {% elif order.status == 'delivered' %}تحویل داده شده
+                  {% elif order.status == 'canceled' %}لغو شده
+                  {% else %}{{ order.status }}{% endif %}
+                </span>
+              </div>
+
               {% if order.prep_minutes or order.delivery_minutes %}
-                <div class="orders-muted">
-                  {% if order.prep_minutes %}⏱️ {{ order.prep_minutes }} دقیقه آماده‌سازی{% endif %}
-                  {% if order.prep_minutes and order.delivery_minutes %} | {% endif %}
-                  {% if order.delivery_minutes %}🛵 {{ order.delivery_minutes }} دقیقه ارسال{% endif %}
-                </div>
+              <div class="time-preview-tag">
+                {% if order.prep_minutes %}⏱️ {{ order.prep_minutes }}دقیقه آماده‌سازی{% endif %}
+                {% if order.delivery_minutes %} | 🛵 {{ order.delivery_minutes }}دقیقه ارسال{% endif %}
+              </div>
               {% endif %}
             </td>
+
             <td class="center">
-              <button type="button" class="orders-btn orders-chevron"
-                      aria-controls="details-{{ order.id }}" aria-expanded="false"
-                      aria-label="جزئیات سفارش {{ order.id }}">▼</button>
+              <div class="chevron-btn">▼</div>
             </td>
           </tr>
 
-          <tr id="details-{{ order.id }}" class="order-details-row" hidden>
+          <!-- ردیف مخفی جزئیات -->
+          <tr id="details-{{ order.id }}" class="order-details-row" style="display: none;">
             <td colspan="6">
-              <div class="orders-details">
-                <section>
-                  <h3>🧾 ریز فاکتور سفارش</h3>
-                  {% for item in order.items %}
-                    <div class="orders-item-line">
-                      <span>{{ item.product_name }} × {{ item.qty }}</span>
-                      <span class="orders-muted">
+              <div class="details-card-inner">
+                <!-- بخش فاکتور اقلام -->
+                <div>
+                  <div class="section-head"><span>🧾</span> ریز فاکتور سفارش</div>
+                  <div style="max-height: 220px; overflow-y: auto; padding-left: 4px;">
+                    {% for item in order.items %}
+                    <div class="item-list-row">
+                      <div>
+                        <span style="font-weight: 700; color: #ffffff;">{{ item.product_name }}</span>
+                        <span style="color: var(--gold-primary); margin: 0 6px; font-weight: 800;">× {{ item.qty }}</span>
+                      </div>
+                      <div style="color: #94a3b8; font-size: 0.85rem;">
                         {{ "{:,.0f}".format(item.unit_price * item.qty) }} تومان
-                      </span>
+                      </div>
                     </div>
-                  {% endfor %}
-                </section>
+                    {% endfor %}
+                  </div>
+                </div>
 
-                <section>
-                  <h3>📍 مشخصات تحویل</h3>
-                  <p><strong>روش سفارش:</strong>
-                    {{ 'بیرون‌بر / ارسال پیک رستوران' if order.order_type == 'delivery' else 'حضوری / سالن' }}
-                  </p>
-                  <p><strong>آدرس:</strong> {{ order.address or 'ثبت نشده' }}</p>
-                  {% if order.notes %}
-                    <p><strong>یادداشت مشتری:</strong> {{ order.notes }}</p>
-                  {% endif %}
-                </section>
-
-                <section>
-                  <h3>⚙️ تنظیم زمان و تأیید</h3>
-                  <form action="{{ url_for('admin_order_set_times', order_id=order.id) }}" method="POST">
-                    <div class="orders-fields">
-                      <label class="orders-muted">
-                        آماده‌سازی (دقیقه)
-                        <input type="number" name="prep_minutes" min="0"
-                               value="{{ order.prep_minutes if order.prep_minutes is not none else '' }}">
-                      </label>
-                      <label class="orders-muted">
-                        ارسال (دقیقه)
-                        <input type="number" name="delivery_minutes" min="0"
-                               value="{{ order.delivery_minutes if order.delivery_minutes is not none else '' }}">
-                      </label>
+                <!-- مشخصات آدرس و یادداشت -->
+                <div>
+                  <div class="section-head"><span>📍</span> مشخصات تحویل و سفارش</div>
+                  <div style="font-size: 0.88rem; color: #cbd5e1; line-height: 1.8;">
+                    <div><b>روش سفارش:</b> {{ 'بیرون‌بر / ارسال پیک رستوران' if order.order_type == 'delivery' else 'حضوری / سالن' }}</div>
+                    <div style="margin-top: 6px;"><b>آدرس ثبت شده:</b> {{ order.address or 'ثبت نشده' }}</div>
+                    {% if order.notes %}
+                    <div style="margin-top: 8px; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 10px; border: 1px dashed rgba(255,255,255,0.1);">
+                      <b style="color: var(--gold-primary);">یادداشت مشتری:</b> {{ order.notes }}
                     </div>
-                    <button type="submit" class="orders-btn orders-save">
-                      💾 ثبت زمان و تغییر به در حال آماده‌سازی
+                    {% endif %}
+                  </div>
+                </div>
+
+                <!-- کنترل زمان و وضعیت سفارش -->
+                <div>
+                  <div class="section-head"><span>⚙️</span> تنظیم زمان و تایید</div>
+                  <form action="{{ url_for('admin_order_set_times', order_id=order.id) }}" method="POST" onclick="event.stopPropagation();">
+                    <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+                      <div style="flex: 1;">
+                        <label style="font-size: 0.78rem; color: #94a3b8; display: block; margin-bottom: 5px;">آماده‌سازی (دقیقه):</label>
+                        <input type="number" name="prep_minutes" class="custom-input" placeholder="مثلاً ۲۰" value="{{ order.prep_minutes or '' }}">
+                      </div>
+                      <div style="flex: 1;">
+                        <label style="font-size: 0.78rem; color: #94a3b8; display: block; margin-bottom: 5px;">ارسال (دقیقه):</label>
+                        <input type="number" name="delivery_minutes" class="custom-input" placeholder="مثلاً ۳۰" value="{{ order.delivery_minutes or '' }}">
+                      </div>
+                    </div>
+                    <button type="submit" class="btn-save-luxury">💾 ثبت زمان و تغییر به در حال آماده‌سازی</button>
+                  </form>
+
+                  {% if order.status != 'canceled' %}
+                  <form action="{{ url_for('admin_order_cancel', order_id=order.id) }}" method="POST" onsubmit="return confirm('آیا از لغو این سفارش اطمینان دارید؟');" onclick="event.stopPropagation();">
+                    <button type="submit" class="btn-cancel-luxury">
+                      <span>⛔</span> لغو و ابطال این سفارش
                     </button>
                   </form>
-                  {% if order.status != 'canceled' %}
-                    <form action="{{ url_for('admin_order_cancel', order_id=order.id) }}" method="POST"
-                          onsubmit="return confirm('از لغو این سفارش مطمئن هستید؟');">
-                      <button type="submit" class="orders-btn orders-danger">⛔ لغو سفارش</button>
-                    </form>
                   {% endif %}
-                </section>
+                </div>
               </div>
             </td>
           </tr>
-        {% else %}
+          {% else %}
           <tr>
-            <td colspan="6" class="center orders-muted" style="padding: 55px 16px">
-              🍽️ هیچ سفارشی در این وضعیت موجود نیست.
+            <td colspan="6" style="text-align: center; padding: 75px 20px; color: #64748b;">
+              <div style="font-size: 3rem; margin-bottom: 12px;">🍽️</div>
+              <div style="font-size: 1.05rem; font-weight: 700; color: #94a3b8;">هیچ سفارشی در این وضعیت موجود نیست.</div>
             </td>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 
 <script>
-(() => {
-  'use strict';
+  // ۱. باز و بسته کردن کشویی جزئیات فاکتور
+  function toggleDetails(rowId, triggerRow) {
+    const detailsRow = document.getElementById(rowId);
+    const isOpen = detailsRow.style.display === 'table-row';
 
-  const detailButtons = [...document.querySelectorAll('.orders-chevron')];
-  for (const button of detailButtons) {
-    button.closest('.order-row').addEventListener('click', () => {
-      const opening = button.getAttribute('aria-expanded') !== 'true';
+    // بستن بقیه کشوها
+    document.querySelectorAll('.order-details-row').forEach(row => row.style.display = 'none');
+    document.querySelectorAll('.order-row').forEach(row => row.classList.remove('is-open'));
 
-      for (const other of detailButtons) {
-        const open = opening && other === button;
-        const row = document.getElementById(other.getAttribute('aria-controls'));
-
-        row.hidden = !open;
-        other.setAttribute('aria-expanded', String(open));
-        other.closest('.order-row').classList.toggle('is-open', open);
-      }
-    });
-  }
-
-  const toggle = document.getElementById('soundToggleBtn');
-  const statusText = document.getElementById('orderVoiceStatus');
-  const audio = document.getElementById('orderVoice');
-  const toast = document.getElementById('ordersToast');
-  const toastText = document.getElementById('ordersToastText');
-  const reloadButton = document.getElementById('ordersReload');
-  const storageKey = 'zeytoon.admin.orderVoice';
-
-  let enabled = false;
-  try {
-    enabled = localStorage.getItem(storageKey) === 'on';
-  } catch (_) {}
-
-  const isUnfiltered = {{ (not status)|tojson }};
-  const renderedLatestId = Number({{ orders|map(attribute='id')|max if orders else 0 }});
-
-  let latestSeen = isUnfiltered ? renderedLatestId : null;
-  let polling = false;
-  let pendingOrder = false;
-  let needsClick = false;
-  let announcing = false;
-  let attemptId = 0;
-  let reloadTimer;
-  let toastTimer;
-
-  function renderSwitch() {
-    toggle.setAttribute('aria-checked', String(enabled));
-  }
-
-  function showToast(message, forOrder = false) {
-    clearTimeout(toastTimer);
-    toastText.textContent = message;
-    reloadButton.hidden = !forOrder;
-    toast.hidden = false;
-
-    if (!forOrder) {
-      toastTimer = setTimeout(() => { toast.hidden = true; }, 3000);
+    if (!isOpen) {
+      detailsRow.style.display = 'table-row';
+      triggerRow.classList.add('is-open');
     }
   }
 
-  function reloadIn(ms) {
-    clearTimeout(reloadTimer);
-    reloadTimer = setTimeout(() => window.location.reload(), ms);
+  // ۲. نمایش نوتیفیکیشن لوکس (Toast)
+  function showLuxToast(message, icon, type = 'gold', duration = 3200) {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'lux-toast ' + type;
+    toast.innerHTML = `
+      <div class="toast-icon">${icon}</div>
+      <span>${message}</span>
+    `;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.classList.add('leaving');
+      setTimeout(() => toast.remove(), 350);
+    }, duration);
   }
 
-  reloadButton.addEventListener('click', () => window.location.reload());
+  // ۳. مدیریت موتور صوت با رفع محدودیت مرورگرها
+  let luxuryAudioCtx = null;
 
-  audio.addEventListener('ended', () => {
-    if (!announcing) return;
-    announcing = false;
-    reloadIn(300);
-  });
+  function getAudioCtx() {
+    if (!luxuryAudioCtx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) luxuryAudioCtx = new AudioCtx();
+    }
+    if (luxuryAudioCtx && luxuryAudioCtx.state === 'suspended') {
+      luxuryAudioCtx.resume();
+    }
+    return luxuryAudioCtx;
+  }
 
-  audio.addEventListener('error', () => {
-    if (!announcing) return;
-    announcing = false;
-    statusText.textContent = 'پخش هشدار متوقف شد؛ فایل صوتی را بررسی کنید.';
-    reloadIn(2000);
-  });
+  window.addEventListener('click', () => { getAudioCtx(); }, { once: false });
 
-  async function playVoice(forOrder) {
-    if (!enabled) return;
-
-    const thisAttempt = ++attemptId;
-    needsClick = false;
-    announcing = false;
-    statusText.textContent = '';
-
-    // اگر فایل بارگیری نشد، به‌روزرسانی پنل معطل نماند.
-    if (forOrder) reloadIn(15000);
-
+  // ملودی اختصاصی و گوش‌نواز زیتون
+  function playLuxuryOrderChime() {
     try {
-      audio.currentTime = 0;
-      await audio.play();
-      if (thisAttempt !== attemptId || !enabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
 
-      if (forOrder) {
-        announcing = !audio.ended;
-        const seconds = Number.isFinite(audio.duration) ? audio.duration : 60;
-        reloadIn(announcing ? Math.max(12000, (seconds + 5) * 1000) : 300);
-      } else if (!pendingOrder) {
-        showToast('🔊 هشدار گفتاری روشن است.');
-      }
-    } catch (error) {
-      if (thisAttempt !== attemptId || !enabled) return;
+      function playTone(freq, start, duration, gainVal = 0.3) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
 
-      if (error.name === 'NotAllowedError') {
-        clearTimeout(reloadTimer);
-        needsClick = true;
-        statusText.textContent = 'مرورگر صدا را مسدود کرده؛ یک‌بار داخل صفحه کلیک کنید.';
-      } else {
-        statusText.textContent = 'پخش ممکن نیست؛ فایل new-order-alert.wav را بررسی کنید.';
-        if (forOrder) reloadIn(2500);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, start);
+
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(gainVal, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(start);
+        osc.stop(start + duration + 0.05);
       }
+
+      const now = ctx.currentTime;
+      playTone(523.25, now, 0.35, 0.25);        // C5
+      playTone(659.25, now + 0.14, 0.40, 0.3);  // E5
+      playTone(783.99, now + 0.28, 0.50, 0.35); // G5
+      playTone(1046.50, now + 0.45, 0.9, 0.4);  // C6
+    } catch (e) {
+      console.warn('Audio alert error:', e);
     }
   }
 
-  toggle.addEventListener('click', () => {
-    enabled = !enabled;
-    try {
-      localStorage.setItem(storageKey, enabled ? 'on' : 'off');
-    } catch (_) {}
+  function testOrderSound() {
+    getAudioCtx();
+    playLuxuryOrderChime();
 
-    renderSwitch();
+    const btn = document.getElementById('soundToggleBtn');
+    btn.classList.add('active');
+    btn.innerHTML = '<span>🔔</span> هشدار صوتی فعال است';
+    showLuxToast('سیستم هشدار صوتی زیتون فعال شد', '🔔', 'success', 2800);
+  }
 
-    if (enabled) {
-      clearTimeout(reloadTimer);
-      void playVoice(pendingOrder);
-      return;
-    }
+  // ۴. پولینگ خودکار برای دریافت فوری سفارشات جدید
+  const initialLatestId = {{ orders[0].id if orders else 0 }};
+  let isPolling = false;
 
-    ++attemptId;
-    audio.pause();
-    needsClick = false;
-    announcing = false;
-    statusText.textContent = '';
-
-    if (pendingOrder) reloadIn(300);
-  });
-
-  document.addEventListener('click', event => {
-    if (!enabled || !needsClick ||
-        toggle.contains(event.target) || reloadButton.contains(event.target)) return;
-
-    void playVoice(pendingOrder);
-  }, true);
-
-  async function pollOrders() {
-    if (polling || pendingOrder) return;
-    polling = true;
+  setInterval(async () => {
+    if (isPolling) return;
+    isPolling = true;
 
     try {
-      const response = await fetch('/api/admin/orders/latest-id', {
-        cache: 'no-store',
-        headers: { Accept: 'application/json' }
-      });
-      if (!response.ok) return;
+      const res = await fetch('/api/admin/orders/latest-id');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.latest_id && Number(data.latest_id) > Number(initialLatestId)) {
+          playLuxuryOrderChime();
+          showLuxToast('سفارش جدید دریافت شد! در حال بارگذاری مجدد لیست...', '🍽️', 'new-order', 2500);
 
-      const data = await response.json();
-      const id = Number(data.latest_id ?? 0);
-      if (!Number.isSafeInteger(id) || id < 0) return;
-
-      if (latestSeen === null || id < latestSeen) {
-        latestSeen = id;
-        return;
+          setTimeout(() => {
+            window.location.reload();
+          }, 1800);
+        }
       }
-      if (id === latestSeen) return;
-
-      latestSeen = id;
-      pendingOrder = true;
-      showToast('🍽️ سفارش جدید دریافت شد!', true);
-
-      if (enabled) {
-        void playVoice(true);
-      } else {
-        reloadIn(1400);
-      }
-    } catch (error) {
-      console.warn('Order polling failed:', error);
+    } catch (err) {
+      // ادامه پولینگ در دور بعد بدون اختلال
     } finally {
-      polling = false;
+      isPolling = false;
     }
-  }
-
-  renderSwitch();
-  void pollOrders();
-  setInterval(pollOrders, 6000);
-})();
+  }, 6000);
 </script>
 {% endblock %}
